@@ -255,3 +255,28 @@ section{padding:88px 0}
 .ccard h3{font-size:1.35rem;margin-bottom:8px}
 .ccard p{color:var(--muted);margin-bottom:22px}
 .ccard .status{margin-bottom:18px}
+
+/* projeto em destaque (largura total) */
+.pcard.wide{grid-column:1/-1;display:grid;grid-template-columns:1.15fr 1fr}
+.pcard.wide .pthumb{aspect-ratio:auto;min-height:100%}
+.pcard.wide .pbody{padding:28px 30px;display:flex;flex-direction:column}
+.pcard.wide .pbody h3{font-size:1.45rem}
+.facts{list-style:none;margin:14px 0 4px;display:grid;gap:6px}
+.facts li{position:relative;padding-left:20px;color:var(--muted);font-size:.9rem}
+.facts li::before{content:"";position:absolute;left:4px;top:.6em;width:7px;height:7px;border-radius:2px;background:var(--accent);transform:rotate(45deg)}
+.btn.sm{align-self:flex-start;margin-top:18px;padding:9px 16px;font-size:.88rem}
+@media(max-width:860px){.pcard.wide{grid-template-columns:1fr}.pcard.wide .pthumb{aspect-ratio:16/10}}
+
+/* luz que segue o mouse */
+.glow{position:relative;isolation:isolate}
+.glow::before,.glow::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;z-index:3}
+.glow::after{background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 65%)}
+.glow::before{padding:1.5px;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),var(--accent-2),transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.glow:hover::before,.glow:hover::after{opacity:1}
+.cursor-light{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:40;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%);opacity:0;transition:opacity .4s;will-change:transform}
+html[data-theme="light"] .cursor-light{background:radial-gradient(circle,color-mix(in srgb,var(--accent) 9%,transparent),transparent 62%)}
+body.lit .cursor-light{opacity:1}
+@media(hover:none),(prefers-reduced-motion:reduce){.cursor-light{display:none}.glow::before,.glow::after{display:none}}
+.pcard.wide .pthumb img{object-position:left top}

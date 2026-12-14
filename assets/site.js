@@ -51,4 +51,24 @@
     }, {rootMargin:'-45% 0px -50% 0px'});
     links.forEach(function(a){ var t = document.querySelector(a.getAttribute('href')); if(t) so.observe(t); });
   }
+  // luz que segue o mouse (só em mouse de verdade, sem 'reduzir movimento')
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var light = document.createElement('div'); light.className = 'cursor-light'; light.setAttribute('aria-hidden','true');
+    document.body.prepend(light);
+    var px = 0, py = 0, raf = 0;
+    document.addEventListener('pointermove', function(e){
+      if(e.pointerType !== 'mouse') return;
+      px = e.clientX; py = e.clientY; document.body.classList.add('lit');
+      if(!raf) raf = requestAnimationFrame(function(){ raf = 0; light.style.transform = 'translate(' + px + 'px,' + py + 'px)'; });
+    }, {passive:true});
+    document.documentElement.addEventListener('mouseleave', function(){ document.body.classList.remove('lit'); });
+    document.querySelectorAll('.pcard,.dom,.stat-card,.ccard,.cinfo a,.card,.next,.tile').forEach(function(el){
+      el.classList.add('glow');
+      el.addEventListener('pointermove', function(e){
+        var r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }, {passive:true});
+    });
+  }
 })();
