@@ -10,6 +10,14 @@
   });
   setLang(document.documentElement.getAttribute('data-lang') || 'en');
 
+  document.querySelectorAll('.theme').forEach(function(b){
+    b.addEventListener('click', function(){
+      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try{ localStorage.setItem('theme', next); }catch(e){}
+    });
+  });
+
   var els = document.querySelectorAll('.rv');
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){

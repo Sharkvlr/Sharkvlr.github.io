@@ -8,7 +8,7 @@
 <meta property="og:title" content="Gabriel Adley Fernandes — Full-Stack Developer">
 <meta property="og:description" content="Four systems in production, including a company-wide ERP with 15+ modules.">
 <meta property="og:image" content="https://sharkvlr.github.io/assets/shots/erp-home.webp">
-<script>try{document.documentElement.setAttribute('data-lang',localStorage.getItem('lang')||'en')}catch(e){}</script>
+<script>try{var d=document.documentElement;d.setAttribute('data-lang',localStorage.getItem('lang')||'en');d.setAttribute('data-theme',localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -25,13 +25,15 @@
       <a href="#about"><span data-l="en">About</span><span data-l="pt">Sobre</span></a>
       <a href="#contact"><span data-l="en">Contact</span><span data-l="pt">Contato</span></a>
       <span class="lang"><button data-lang="en">EN</button><button data-lang="pt">PT</button></span>
+      <button class="theme" type="button" aria-label="Toggle light and dark theme" title="Light / dark"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
     </nav>
   </div>
 </header>
 
 <main>
   <section class="hero">
-    <div class="wrap">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
       <span class="status"><i></i><span data-l="en">Open to full-stack roles &amp; freelance</span><span data-l="pt">Disponível para vagas full-stack e freelance</span></span>
       <h1 data-l="en">I build the software <em>a whole company runs on.</em></h1>
       <h1 data-l="pt">Eu construo o software <em>que faz uma empresa inteira rodar.</em></h1>
@@ -42,6 +44,11 @@
         <a href="https://github.com/Sharkvlr" target="_blank" rel="noopener" class="btn ghost">GitHub</a>
         <a href="https://www.linkedin.com/in/gabriel-adley-fernandes-971392264/" target="_blank" rel="noopener" class="btn ghost">LinkedIn</a>
       </div>
+      </div>
+      <figure class="portrait">
+        <img src="assets/gabriel.jpg" width="400" height="400" alt="Gabriel Adley Fernandes">
+        <figcaption><span class="mono">São Luís · BR</span></figcaption>
+      </figure>
     </div>
   </section>
 
@@ -59,6 +66,7 @@
           <h3>Alphatherm ERP</h3>
           <p data-l="en">A company-wide ERP with 15+ modules: finance, payroll, sales, inventory, construction projects and more.</p>
           <p data-l="pt">ERP corporativo com 15+ módulos: financeiro, folha, comercial, estoque, obras e mais.</p>
+          <div class="stack"><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">PostgreSQL</span><span class="chip">Supabase</span><span class="chip">Deno</span></div>
           <span class="go"><span data-l="en">Read case study</span><span data-l="pt">Ler estudo de caso</span> →</span>
           <div class="shot"><div class="chrome"><i></i><i></i><i></i></div><img src="assets/shots/erp-home.webp" alt="ERP home dashboard with sample data" loading="lazy"></div>
         </a>
@@ -77,6 +85,7 @@
           <h3>Alphatherm Atendimento</h3>
           <p data-l="en">Offline-first PWA for field technicians: service orders, photos, signatures and PDF reports.</p>
           <p data-l="pt">PWA offline-first para técnicos de campo: ordens de serviço, fotos, assinatura e relatório em PDF.</p>
+          <div class="stack"><span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">Supabase</span><span class="chip">PWA offline</span></div>
           <span class="go"><span data-l="en">Read case study</span><span data-l="pt">Ler estudo de caso</span> →</span>
           <div class="phone" style="margin-top:auto"><img src="assets/shots/atend-mobile.webp" alt="Field-service app on a phone with sample data" loading="lazy"></div>
         </a>
@@ -86,6 +95,7 @@
           <h3>Alphaneo</h3>
           <p data-l="en">Self-updating bot that bulk-closes work orders in a third-party web system.</p>
           <p data-l="pt">Robô que se atualiza sozinho e dá baixa em lote em ordens de serviço num sistema web de terceiros.</p>
+          <div class="stack"><span class="chip">Python</span><span class="chip">Selenium</span><span class="chip">WebView2</span></div>
           <span class="go"><span data-l="en">Read case study</span><span data-l="pt">Ler estudo de caso</span> →</span>
           <div class="shot"><div class="chrome"><i></i><i></i><i></i></div><img src="assets/shots/alphaneo.webp" alt="Alphaneo interface (sample data)" loading="lazy"></div>
         </a>
@@ -94,6 +104,7 @@
           <h3>Alphatasker</h3>
           <p data-l="en">Bot that creates dozens of work orders in one run, with scheduling rules.</p>
           <p data-l="pt">Robô que abre dezenas de ordens de serviço de uma vez, com regras de horário.</p>
+          <div class="stack"><span class="chip">Python</span><span class="chip">Selenium</span><span class="chip">WebView2</span></div>
           <span class="go"><span data-l="en">Read case study</span><span data-l="pt">Ler estudo de caso</span> →</span>
           <div class="shot"><div class="chrome"><i></i><i></i><i></i></div><img src="assets/shots/alphatasker.webp" alt="Alphatasker interface (sample data)" loading="lazy"></div>
         </a>
@@ -107,10 +118,16 @@
           <div class="lbl"><span data-l="en">serverless functions</span><span data-l="pt">funções serverless</span></div>
         </div>
         <div class="tile s12 rv">
-          <h3 data-l="en">Tech I build with</h3><h3 data-l="pt">Tecnologias que uso</h3>
-          <div class="chips">
-            <span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">PostgreSQL</span><span class="chip">Supabase</span><span class="chip">Deno</span><span class="chip">Python</span><span class="chip">Selenium</span><span class="chip">Tailwind</span><span class="chip">Vite</span><span class="chip">Vitest</span><span class="chip">PWA</span><span class="chip">Vercel</span>
-          </div>
+          <h3 data-l="en">How I use each tool</h3><h3 data-l="pt">Como uso cada ferramenta</h3>
+          <p data-l="en">No percentages. Here is where each one runs in production.</p>
+          <p data-l="pt">Sem porcentagem. Aqui está onde cada uma roda em produção.</p>
+          <ul class="uses">
+            <li><span class="chip">React · TypeScript</span><span data-l="en">The ERP's 15+ modules and an offline-first PWA used by field technicians.</span><span data-l="pt">Os 15+ módulos do ERP e um PWA offline-first usado pelos técnicos de campo.</span></li>
+            <li><span class="chip">PostgreSQL</span><span data-l="en">900+ migrations, with Row-Level Security rules covered by database tests.</span><span data-l="pt">900+ migrations, com regras de Row-Level Security cobertas por testes de banco.</span></li>
+            <li><span class="chip">Supabase · Deno</span><span data-l="en">80+ serverless functions for integrations, scheduled jobs and APIs.</span><span data-l="pt">80+ funções serverless para integrações, rotinas agendadas e APIs.</span></li>
+            <li><span class="chip">Python · Selenium</span><span data-l="en">Two self-updating bots that create and close work orders in a third-party system.</span><span data-l="pt">Dois robôs que se atualizam sozinhos e abrem e dão baixa em ordens de serviço num sistema de terceiros.</span></li>
+            <li><span class="chip">Vitest</span><span data-l="en">~9,000 automated tests guarding the ERP on every release.</span><span data-l="pt">~9.000 testes automatizados protegendo o ERP a cada entrega.</span></li>
+          </ul>
         </div>
       </div>
     </div>
