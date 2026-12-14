@@ -11,19 +11,19 @@
 <script>try{var d=document.documentElement;d.setAttribute('data-lang',localStorage.getItem('lang')||'en');d.setAttribute('data-theme',localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'))}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
 <header>
   <div class="wrap nav">
-    <a href="#" class="logo"><span class="mark">GA</span>Gabriel Adley</a>
+    <a href="#inicio" class="logo">Gabriel <b>Adley</b></a>
     <nav class="nav-links">
-      <a href="#work"><span data-l="en">Work</span><span data-l="pt">Projetos</span></a>
-      <a href="#journey"><span data-l="en">Journey</span><span data-l="pt">Trajetória</span></a>
-      <a href="#about"><span data-l="en">About</span><span data-l="pt">Sobre</span></a>
-      <a href="#contact"><span data-l="en">Contact</span><span data-l="pt">Contato</span></a>
+      <a href="#inicio"><span data-l="en">Home</span><span data-l="pt">Início</span></a>
+      <a href="#sobre"><span data-l="en">About me</span><span data-l="pt">Sobre mim</span></a>
+      <a href="#projetos"><span data-l="en">Projects</span><span data-l="pt">Projetos</span></a>
+      <a href="#contato"><span data-l="en">Contact</span><span data-l="pt">Contato</span></a>
       <span class="lang"><button data-lang="en">EN</button><button data-lang="pt">PT</button></span>
       <button class="theme" type="button" aria-label="Toggle light and dark theme" title="Light / dark"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
     </nav>
@@ -31,154 +31,166 @@
 </header>
 
 <main>
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-text">
-      <span class="status"><i></i><span data-l="en">Open to full-stack roles &amp; freelance</span><span data-l="pt">Disponível para vagas full-stack e freelance</span></span>
-      <h1 data-l="en">I build the software <em>a whole company runs on.</em></h1>
-      <h1 data-l="pt">Eu construo o software <em>que faz uma empresa inteira rodar.</em></h1>
-      <p class="sub" data-l="en">Full-stack developer from São Luís, Brazil. I designed, built and maintain four production systems, including an ERP used every day by finance, HR, sales, field teams and the board.</p>
-      <p class="sub" data-l="pt">Desenvolvedor full-stack de São Luís. Projetei, construí e mantenho quatro sistemas em produção, incluindo um ERP usado todo dia por financeiro, RH, comercial, equipes de campo e diretoria.</p>
-      <div class="cta">
-        <a href="#work" class="btn primary"><span data-l="en">See the work →</span><span data-l="pt">Ver projetos →</span></a>
-        <a href="https://github.com/Sharkvlr" target="_blank" rel="noopener" class="btn ghost">GitHub</a>
-        <a href="https://www.linkedin.com/in/gabriel-adley-fernandes-971392264/" target="_blank" rel="noopener" class="btn ghost">LinkedIn</a>
+  <!-- ============ INÍCIO ============ -->
+  <section id="inicio" class="h-hero">
+    <div class="wrap h-grid">
+      <div>
+        <p class="h-hi"><span data-l="en">Hi, I'm</span><span data-l="pt">Olá, eu sou</span></p>
+        <h1 class="h-role"><span data-l="en">a Full-Stack Dev</span><span data-l="pt">Dev Full-Stack</span><i class="caret" aria-hidden="true"></i></h1>
+        <p class="h-sub" data-l="en">I'm Gabriel Adley, a developer from São Luís, Brazil. I designed, built and maintain four production systems, including an ERP used every day by finance, HR, sales, field teams and the board.</p>
+        <p class="h-sub" data-l="pt">Sou Gabriel Adley, desenvolvedor de São Luís. Projetei, construí e mantenho quatro sistemas em produção, incluindo um ERP usado todo dia por financeiro, RH, comercial, equipes de campo e diretoria.</p>
+        <div class="cta">
+          <a href="#projetos" class="btn primary"><span data-l="en">See projects</span><span data-l="pt">Ver projetos</span></a>
+          <a href="https://www.linkedin.com/in/gabriel-adley-fernandes-971392264/" target="_blank" rel="noopener" class="btn outline">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.64-1.61-2.64-1.61 0-1.86 1.26-1.86 2.56v4.92h-4z"/></svg>
+            LinkedIn
+          </a>
+        </div>
       </div>
-      </div>
-      <figure class="portrait">
+      <figure class="h-photo">
         <img src="assets/gabriel.jpg" width="400" height="400" alt="Gabriel Adley Fernandes">
-        <figcaption><span class="mono">São Luís · BR</span></figcaption>
       </figure>
     </div>
+    <a href="#sobre" class="h-down" aria-label="Scroll to About"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </section>
 
-  <section id="work" style="padding-top:24px">
+  <!-- ============ SOBRE MIM ============ -->
+  <section id="sobre" class="band">
     <div class="wrap">
-      <div class="eyebrow"><span data-l="en">Selected work</span><span data-l="pt">Projetos</span></div>
-      <h2 data-l="en">Four systems, all in production.</h2>
-      <h2 data-l="pt">Quatro sistemas, todos em produção.</h2>
-      <p class="lead" data-l="en">Real software used by real people every day, not demos. Click any project to read the full case study.</p>
-      <p class="lead" data-l="pt">Software de verdade, usado todo dia por pessoas reais, não demos. Clique num projeto para ler o estudo de caso completo.</p>
+      <div class="sec-title rv">
+        <h2><span data-l="en">About me</span><span data-l="pt">Sobre mim</span></h2>
+        <p data-l="en">My path and how I work</p><p data-l="pt">Minha trajetória e como eu trabalho</p>
+      </div>
 
-      <div class="bento">
-        <a href="erp/" class="tile flag s8 r2 rv">
-          <span class="tag live">● <span data-l="en">In production · Flagship</span><span data-l="pt">Em produção · Principal</span></span>
-          <h3>Alphatherm ERP</h3>
-          <p data-l="en">A company-wide ERP with 15+ modules: finance, payroll, sales, inventory, construction projects and more.</p>
-          <p data-l="pt">ERP corporativo com 15+ módulos: financeiro, folha, comercial, estoque, obras e mais.</p>
-          <div class="stack"><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">PostgreSQL</span><span class="chip">Supabase</span><span class="chip">Deno</span></div>
-          <span class="go"><span data-l="en">Read case study</span><span data-l="pt">Ler estudo de caso</span> →</span>
-          <div class="shot"><div class="chrome"><i></i><i></i><i></i></div><img src="assets/shots/erp-home.webp" alt="ERP home dashboard with sample data" loading="lazy"></div>
-        </a>
+      <div class="about2">
+        <div class="rv">
+          <p data-l="en">I work at an HVAC engineering group in São Luís. When our operation hit problems that software could solve, I didn't wait for a vendor: I built the tools myself and put them in production.</p>
+          <p data-l="pt">Trabalho num grupo de engenharia de climatização em São Luís. Quando a operação esbarrou em problemas que software resolveria, não esperei um fornecedor: construí as ferramentas e coloquei em produção.</p>
+          <p data-l="en">It started in 2025 with a Python bot that ended a daily manual chore. Then came a second bot, an offline-first app for field technicians and, from June 2026, a company-wide ERP that now has 15+ modules.</p>
+          <p data-l="pt">Começou em 2025 com um robô em Python que acabou com uma tarefa manual diária. Depois vieram um segundo robô, um app offline-first para os técnicos de campo e, a partir de junho de 2026, um ERP para a empresa inteira, que hoje tem 15+ módulos.</p>
+          <p data-l="en">I don't receive a finished spec. I <strong>live the problem</strong>, model the data, write the code and support the people who use it every day.</p>
+          <p data-l="pt">Eu não recebo um requisito pronto. Eu <strong>vivo o problema</strong>, modelo os dados, escrevo o código e dou suporte a quem usa todo dia.</p>
 
-        <div class="tile stat s4 rv">
-          <div class="num"><span data-count="4300">0</span><b>+</b></div>
-          <div class="lbl"><span data-l="en">commits shipped to the ERP in under six months</span><span data-l="pt">commits entregues no ERP em menos de seis meses</span></div>
-        </div>
-        <div class="tile stat s4 rv">
-          <div class="num">~<span data-count="9000">0</span></div>
-          <div class="lbl"><span data-l="en">automated tests, including database tests for every access rule</span><span data-l="pt">testes automatizados, incluindo testes de banco para as regras de acesso</span></div>
+          <div class="stats">
+            <div class="stat-card"><b>4</b><span data-l="en">systems in production</span><span data-l="pt">sistemas em produção</span></div>
+            <div class="stat-card"><b><span data-count="4300">0</span>+</b><span data-l="en">commits in the ERP</span><span data-l="pt">commits no ERP</span></div>
+            <div class="stat-card"><b>~<span data-count="9000">0</span></b><span data-l="en">automated tests</span><span data-l="pt">testes automatizados</span></div>
+          </div>
         </div>
 
-        <a href="atendimento/" class="tile s4 r2 rv" style="padding-bottom:0;display:flex;flex-direction:column">
-          <span class="tag live">● <span data-l="en">In production</span><span data-l="pt">Em produção</span></span>
-          <h3>Alphatherm Atendimento</h3>
-          <p data-l="en">Offline-first PWA for field technicians: service orders, photos, signatures and PDF reports.</p>
-          <p data-l="pt">PWA offline-first para técnicos de campo: ordens de serviço, fotos, assinatura e relatório em PDF.</p>
-          <div class="stack"><span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">Supabase</span><span class="chip">PWA offline</span></div>
-          <span class="go"><span data-l="en">Read case study</span><span data-l="pt">Ler estudo de caso</span> →</span>
-          <div class="phone" style="margin-top:auto"><img src="assets/shots/atend-mobile.webp" alt="Field-service app on a phone with sample data" loading="lazy"></div>
-        </a>
-
-        <a href="alphaneo/" class="tile flag s4 rv">
-          <span class="tag">RPA · v1.0.12</span>
-          <h3>Alphaneo</h3>
-          <p data-l="en">Self-updating bot that bulk-closes work orders in a third-party web system.</p>
-          <p data-l="pt">Robô que se atualiza sozinho e dá baixa em lote em ordens de serviço num sistema web de terceiros.</p>
-          <div class="stack"><span class="chip">Python</span><span class="chip">Selenium</span><span class="chip">WebView2</span></div>
-          <span class="go"><span data-l="en">Read case study</span><span data-l="pt">Ler estudo de caso</span> →</span>
-          <div class="shot"><div class="chrome"><i></i><i></i><i></i></div><img src="assets/shots/alphaneo.webp" alt="Alphaneo interface (sample data)" loading="lazy"></div>
-        </a>
-        <a href="alphatasker/" class="tile flag s4 rv">
-          <span class="tag">RPA · v0.3.8</span>
-          <h3>Alphatasker</h3>
-          <p data-l="en">Bot that creates dozens of work orders in one run, with scheduling rules.</p>
-          <p data-l="pt">Robô que abre dezenas de ordens de serviço de uma vez, com regras de horário.</p>
-          <div class="stack"><span class="chip">Python</span><span class="chip">Selenium</span><span class="chip">WebView2</span></div>
-          <span class="go"><span data-l="en">Read case study</span><span data-l="pt">Ler estudo de caso</span> →</span>
-          <div class="shot"><div class="chrome"><i></i><i></i><i></i></div><img src="assets/shots/alphatasker.webp" alt="Alphatasker interface (sample data)" loading="lazy"></div>
-        </a>
-
-        <div class="tile stat s4 rv">
-          <div class="num"><span data-count="900">0</span><b>+</b></div>
-          <div class="lbl"><span data-l="en">database migrations</span><span data-l="pt">migrations de banco</span></div>
+        <div class="rv">
+          <h3 class="dom-title"><span data-l="en">Technical domains</span><span data-l="pt">Domínios técnicos</span></h3>
+          <div class="domains">
+            <div class="dom"><i class="ico">TS</i><div><h4>React · TypeScript</h4><p data-l="en">The ERP's 15+ modules and an offline-first PWA for field technicians.</p><p data-l="pt">Os 15+ módulos do ERP e um PWA offline-first para os técnicos de campo.</p></div></div>
+            <div class="dom"><i class="ico">PG</i><div><h4>PostgreSQL</h4><p data-l="en">900+ migrations, with Row-Level Security rules covered by database tests.</p><p data-l="pt">900+ migrations, com regras de Row-Level Security cobertas por testes de banco.</p></div></div>
+            <div class="dom"><i class="ico">SB</i><div><h4>Supabase · Deno</h4><p data-l="en">80+ serverless functions for APIs, scheduled jobs and integrations.</p><p data-l="pt">80+ funções serverless para APIs, rotinas agendadas e integrações.</p></div></div>
+            <div class="dom"><i class="ico">PY</i><div><h4>Python · Selenium</h4><p data-l="en">Two self-updating bots that create and close work orders in a third-party system.</p><p data-l="pt">Dois robôs que se atualizam sozinhos e abrem e dão baixa em ordens de serviço num sistema de terceiros.</p></div></div>
+            <div class="dom"><i class="ico">VT</i><div><h4>Vitest</h4><p data-l="en">~9,000 automated tests guarding the ERP on every release.</p><p data-l="pt">~9.000 testes automatizados protegendo o ERP a cada entrega.</p></div></div>
+          </div>
         </div>
-        <div class="tile stat s4 rv">
-          <div class="num"><span data-count="80">0</span><b>+</b></div>
-          <div class="lbl"><span data-l="en">serverless functions</span><span data-l="pt">funções serverless</span></div>
-        </div>
-        <div class="tile s12 rv">
-          <h3 data-l="en">How I use each tool</h3><h3 data-l="pt">Como uso cada ferramenta</h3>
-          <p data-l="en">No percentages. Here is where each one runs in production.</p>
-          <p data-l="pt">Sem porcentagem. Aqui está onde cada uma roda em produção.</p>
-          <ul class="uses">
-            <li><span class="chip">React · TypeScript</span><span data-l="en">The ERP's 15+ modules and an offline-first PWA used by field technicians.</span><span data-l="pt">Os 15+ módulos do ERP e um PWA offline-first usado pelos técnicos de campo.</span></li>
-            <li><span class="chip">PostgreSQL</span><span data-l="en">900+ migrations, with Row-Level Security rules covered by database tests.</span><span data-l="pt">900+ migrations, com regras de Row-Level Security cobertas por testes de banco.</span></li>
-            <li><span class="chip">Supabase · Deno</span><span data-l="en">80+ serverless functions for integrations, scheduled jobs and APIs.</span><span data-l="pt">80+ funções serverless para integrações, rotinas agendadas e APIs.</span></li>
-            <li><span class="chip">Python · Selenium</span><span data-l="en">Two self-updating bots that create and close work orders in a third-party system.</span><span data-l="pt">Dois robôs que se atualizam sozinhos e abrem e dão baixa em ordens de serviço num sistema de terceiros.</span></li>
-            <li><span class="chip">Vitest</span><span data-l="en">~9,000 automated tests guarding the ERP on every release.</span><span data-l="pt">~9.000 testes automatizados protegendo o ERP a cada entrega.</span></li>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJETOS ============ -->
+  <section id="projetos">
+    <div class="wrap">
+      <div class="sec-title rv">
+        <h2><span data-l="en">My projects</span><span data-l="pt">Meus projetos</span></h2>
+        <p data-l="en">Real software used every day. Open any project to read the case study.</p>
+        <p data-l="pt">Software de verdade, usado todo dia. Abra um projeto para ler o estudo de caso.</p>
+      </div>
+
+      <div class="pgrid">
+        <article class="pcard rv">
+          <a href="erp/" class="pthumb">
+            <img src="assets/shots/erp-home.webp" alt="ERP home dashboard with sample data" loading="lazy">
+            <span class="pbadge">● <span data-l="en">In production</span><span data-l="pt">Em produção</span></span>
+            <span class="pover"><span class="pbtn" title="Case study"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </a>
+          <div class="pbody">
+            <h3><a href="erp/">Alphatherm ERP</a></h3>
+            <p data-l="en">A company-wide ERP with 15+ modules: finance, payroll, sales, inventory, construction projects and more.</p>
+            <p data-l="pt">ERP corporativo com 15+ módulos: financeiro, folha, comercial, estoque, obras e mais.</p>
+            <div class="stack"><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">PostgreSQL</span><span class="chip">Supabase</span><span class="chip">Deno</span></div>
+          </div>
+        </article>
+
+        <article class="pcard rv">
+          <a href="atendimento/" class="pthumb phone-thumb">
+            <img src="assets/shots/atend-mobile.webp" alt="Field-service app on a phone with sample data" loading="lazy">
+            <span class="pbadge">● <span data-l="en">In production</span><span data-l="pt">Em produção</span></span>
+            <span class="pover"><span class="pbtn" title="Case study"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </a>
+          <div class="pbody">
+            <h3><a href="atendimento/">Alphatherm Atendimento</a></h3>
+            <p data-l="en">Offline-first PWA for field technicians: service orders, photos, signatures and PDF reports.</p>
+            <p data-l="pt">PWA offline-first para técnicos de campo: ordens de serviço, fotos, assinatura e relatório em PDF.</p>
+            <div class="stack"><span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">Supabase</span><span class="chip">PWA</span></div>
+          </div>
+        </article>
+
+        <article class="pcard rv">
+          <a href="alphaneo/" class="pthumb">
+            <img src="assets/shots/alphaneo.webp" alt="Alphaneo interface (sample data)" loading="lazy">
+            <span class="pbadge">RPA · v1.0.12</span>
+            <span class="pover"><span class="pbtn" title="Case study"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </a>
+          <div class="pbody">
+            <h3><a href="alphaneo/">Alphaneo</a> <a class="gh" href="https://github.com/Sharkvlr/alphaneo" target="_blank" rel="noopener" aria-label="Alphaneo on GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a></h3>
+            <p data-l="en">Self-updating bot that bulk-closes work orders in a third-party web system.</p>
+            <p data-l="pt">Robô que se atualiza sozinho e dá baixa em lote em ordens de serviço num sistema web de terceiros.</p>
+            <div class="stack"><span class="chip">Python</span><span class="chip">Selenium</span><span class="chip">WebView2</span></div>
+          </div>
+        </article>
+
+        <article class="pcard rv">
+          <a href="alphatasker/" class="pthumb">
+            <img src="assets/shots/alphatasker.webp" alt="Alphatasker interface (sample data)" loading="lazy">
+            <span class="pbadge">RPA · v0.3.8</span>
+            <span class="pover"><span class="pbtn" title="Case study"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+          </a>
+          <div class="pbody">
+            <h3><a href="alphatasker/">Alphatasker</a> <a class="gh" href="https://github.com/Sharkvlr/alphatasker" target="_blank" rel="noopener" aria-label="Alphatasker on GitHub"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a></h3>
+            <p data-l="en">Bot that creates dozens of work orders in one run, with scheduling rules.</p>
+            <p data-l="pt">Robô que abre dezenas de ordens de serviço de uma vez, com regras de horário.</p>
+            <div class="stack"><span class="chip">Python</span><span class="chip">Selenium</span><span class="chip">WebView2</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTATO ============ -->
+  <section id="contato" class="band">
+    <div class="wrap">
+      <div class="sec-title rv">
+        <h2><span data-l="en">Get in touch</span><span data-l="pt">Entre em contato</span></h2>
+        <p data-l="en">Let's talk about your next project</p><p data-l="pt">Vamos conversar sobre o seu próximo projeto</p>
+      </div>
+
+      <div class="contact2">
+        <div class="rv">
+          <h3 class="dom-title"><span data-l="en">Contact information</span><span data-l="pt">Informações de contato</span></h3>
+          <ul class="cinfo">
+            <li><a href="mailto:gabrieladley45@gmail.com"><i class="ico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h16v12H4z M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></i><span><small>E-mail</small>gabrieladley45@gmail.com</span></a></li>
+            <li><a href="https://www.linkedin.com/in/gabriel-adley-fernandes-971392264/" target="_blank" rel="noopener"><i class="ico"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.64-1.61-2.64-1.61 0-1.86 1.26-1.86 2.56v4.92h-4z"/></svg></i><span><small>LinkedIn</small>gabriel-adley-fernandes</span></a></li>
+            <li><a href="https://github.com/Sharkvlr" target="_blank" rel="noopener"><i class="ico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></i><span><small>GitHub</small>Sharkvlr</span></a></li>
+            <li><div><i class="ico"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></i><span><small data-l="en">Location</small><small data-l="pt">Localização</small>São Luís, MA · Brasil</span></div></li>
           </ul>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <section id="journey">
-    <div class="wrap">
-      <div class="eyebrow"><span data-l="en">Journey</span><span data-l="pt">Trajetória</span></div>
-      <h2 data-l="en">From one bot to a whole ERP.</h2>
-      <h2 data-l="pt">De um robô a um ERP inteiro.</h2>
-      <div class="tl">
-        <div class="tl-item rv"><div class="when">2025</div><div><h4 data-l="en">First automation: Alphaneo</h4><h4 data-l="pt">Primeira automação: Alphaneo</h4><p data-l="en">A Python bot that ends a daily manual chore: closing work orders one by one in a web system.</p><p data-l="pt">Um robô em Python que acaba com uma tarefa manual diária: dar baixa em ordens de serviço uma a uma num sistema web.</p></div></div>
-        <div class="tl-item rv"><div class="when">MAY 2026</div><div><h4 data-l="en">Alphatasker and Alphatherm Atendimento</h4><h4 data-l="pt">Alphatasker e Alphatherm Atendimento</h4><p data-l="en">A second bot for bulk order creation, and an offline-first PWA that replaced forms, spreadsheets and Word for the field team.</p><p data-l="pt">Um segundo robô para abrir ordens em lote, e um PWA offline-first que substituiu formulários, planilhas e Word para a equipe de campo.</p></div></div>
-        <div class="tl-item rv"><div class="when">JUN 2026</div><div><h4 data-l="en">The ERP starts</h4><h4 data-l="pt">Começa o ERP</h4><p data-l="en">Inventory first, then HR and payroll, then finance. The field app is merged in as a module.</p><p data-l="pt">Primeiro o estoque, depois RH e folha, depois o financeiro. O app de campo vira um módulo.</p></div></div>
-        <div class="tl-item rv"><div class="when">NOW</div><div><h4 data-l="en">15+ modules, used by the whole company</h4><h4 data-l="pt">15+ módulos, usados pela empresa inteira</h4><p data-l="en">Finance, tax, sales, projects, maintenance and meetings, with 4,300+ commits and still shipping every week.</p><p data-l="pt">Financeiro, fiscal, comercial, obras, manutenção e reuniões, com 4.300+ commits e entregas toda semana.</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="about">
-    <div class="wrap about">
-      <div>
-        <div class="eyebrow"><span data-l="en">About</span><span data-l="pt">Sobre</span></div>
-        <h2 data-l="en">The developer who lives the business problem.</h2>
-        <h2 data-l="pt">O desenvolvedor que vive o problema de negócio.</h2>
-        <p data-l="en">I work at an HVAC engineering group in São Luís, Brazil. When our operation hit problems that software could solve, I didn't wait for a vendor. I built the tools myself and put them in production.</p>
-        <p data-l="pt">Trabalho num grupo de engenharia de climatização em São Luís. Quando a operação esbarrou em problemas que software resolveria, não esperei um fornecedor: construí as ferramentas e coloquei em produção.</p>
-        <p data-l="en">I don't receive a finished spec. I <strong>live the problem</strong>, model the data, write the code and support the people who use it every day.</p>
-        <p data-l="pt">Eu não recebo um requisito pronto. Eu <strong>vivo o problema</strong>, modelo os dados, escrevo o código e dou suporte a quem usa todo dia.</p>
-      </div>
-      <ul class="list rv">
-        <li><span>◆</span><span data-l="en">Product &amp; UX from a real-world problem</span><span data-l="pt">Produto e UX a partir de um problema real</span></li>
-        <li><span>◆</span><span data-l="en">Database design, SQL &amp; Row-Level Security</span><span data-l="pt">Modelagem de banco, SQL e Row-Level Security</span></li>
-        <li><span>◆</span><span data-l="en">Frontend: React, TypeScript, PWA</span><span data-l="pt">Front-end: React, TypeScript, PWA</span></li>
-        <li><span>◆</span><span data-l="en">Serverless APIs &amp; integrations</span><span data-l="pt">APIs serverless e integrações</span></li>
-        <li><span>◆</span><span data-l="en">Automation &amp; RPA with Python</span><span data-l="pt">Automação e RPA com Python</span></li>
-        <li><span>◆</span><span data-l="en">Testing, deploy &amp; production support</span><span data-l="pt">Testes, deploy e suporte em produção</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="contact" class="contact">
-    <div class="wrap">
-      <div class="eyebrow"><span data-l="en">Get in touch</span><span data-l="pt">Fale comigo</span></div>
-      <h2 data-l="en">Let's build something.</h2><h2 data-l="pt">Vamos construir algo.</h2>
-      <p class="lead" data-l="en">Open to full-stack roles (remote-friendly) and freelance projects. I reply fast.</p>
-      <p class="lead" data-l="pt">Disponível para vagas full-stack (remoto) e projetos freelance. Respondo rápido.</p>
-      <div class="cta">
-        <a href="mailto:gabrieladley45@gmail.com" class="btn primary"><span data-l="en">Email me</span><span data-l="pt">Me mande um e-mail</span></a>
-        <a href="https://www.linkedin.com/in/gabriel-adley-fernandes-971392264/" target="_blank" rel="noopener" class="btn ghost">LinkedIn</a>
-        <a href="https://github.com/Sharkvlr" target="_blank" rel="noopener" class="btn ghost">GitHub</a>
+        <div class="ccard rv">
+          <span class="status"><i></i><span data-l="en">Open to full-stack roles &amp; freelance</span><span data-l="pt">Disponível para vagas full-stack e freelance</span></span>
+          <h3 data-l="en">Remote-friendly. I reply fast.</h3>
+          <h3 data-l="pt">Trabalho remoto. Respondo rápido.</h3>
+          <p data-l="en">The quickest way to reach me is a direct email or a LinkedIn message. No forms.</p>
+          <p data-l="pt">O jeito mais rápido de falar comigo é e-mail direto ou mensagem no LinkedIn. Sem formulário.</p>
+          <div class="cta">
+            <a href="mailto:gabrieladley45@gmail.com" class="btn primary"><span data-l="en">Email me</span><span data-l="pt">Mandar e-mail</span></a>
+            <a href="https://www.linkedin.com/in/gabriel-adley-fernandes-971392264/" target="_blank" rel="noopener" class="btn outline"><span data-l="en">Message on LinkedIn</span><span data-l="pt">Chamar no LinkedIn</span></a>
+          </div>
+        </div>
       </div>
     </div>
   </section>

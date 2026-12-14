@@ -41,4 +41,14 @@
       new IntersectionObserver(function(es, o){ es.forEach(function(e){ if(e.isIntersecting){ run(); o.disconnect(); } }); }, {threshold:.5}).observe(el);
     } else run();
   });
+  // destaca o item do menu da seção visível
+  var links = document.querySelectorAll('.nav-links a[href^="#"]');
+  if(links.length && 'IntersectionObserver' in window){
+    var so = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){
+        links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+      }});
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    links.forEach(function(a){ var t = document.querySelector(a.getAttribute('href')); if(t) so.observe(t); });
+  }
 })();
