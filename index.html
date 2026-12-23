@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/lab.css?v=3">
 </head>
 <body>
 
@@ -28,6 +29,7 @@
     <nav class="nav-links">
       <a href="#inicio"><span data-l="en">Home</span><span data-l="pt">Início</span></a>
       <a href="#sobre"><span data-l="en">About me</span><span data-l="pt">Sobre mim</span></a>
+      <a href="#lab"><span data-l="en">Live demos</span><span data-l="pt">Demos</span></a>
       <a href="#projetos"><span data-l="en">Projects</span><span data-l="pt">Projetos</span></a>
       <a href="#contato"><span data-l="en">Contact</span><span data-l="pt">Contato</span></a>
       <span class="lang"><button data-lang="en">EN</button><button data-lang="pt">PT</button></span>
@@ -97,6 +99,42 @@
             <div class="dom"><i class="ico">VT</i><div><h4>Vitest</h4><p data-l="en">~9,000 automated tests guarding the ERP on every release.</p><p data-l="pt">~9.000 testes automatizados protegendo o ERP a cada entrega.</p></div></div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEMOS AO VIVO ============ -->
+  <section id="lab">
+    <div class="wrap">
+      <div class="sec-title rv">
+        <h2><span data-l="en">See it running</span><span data-l="pt">Veja funcionando</span></h2>
+        <p data-l="en">Real screens of my systems with sample data. Watch the guided tour, then click around yourself.</p>
+        <p data-l="pt">As telas reais dos meus sistemas, com dados fictícios. Assista ao tour guiado e depois clique à vontade.</p>
+      </div>
+      <div class="lab">
+        <div class="lab-tabs" role="tablist" aria-label="Demos"></div>
+        <div class="lab-main">
+          <div class="lab-device">
+            <div class="lab-bar">
+              <span class="lab-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="lab-title"></span>
+              <span class="lab-ctrl">
+                <button type="button" data-act="pause"></button>
+                <button type="button" data-act="replay"></button>
+                <button type="button" data-act="max"></button>
+              </span>
+            </div>
+            <div class="lab-stage"></div>
+          </div>
+          <aside class="lab-side" aria-live="polite">
+            <p class="lab-kicker"></p>
+            <h3></h3>
+            <p class="lab-pitch"></p>
+            <ol class="lab-steps"></ol>
+            <div class="lab-links"><a class="btn outline sm" href="#"></a></div>
+          </aside>
+        </div>
+        <p class="lab-note"><span data-l="en">Sample data only. Names, numbers and clients are fictitious.</span><span data-l="pt">Somente dados fictícios. Nomes, números e clientes são inventados.</span></p>
       </div>
     </div>
   </section>
@@ -232,5 +270,6 @@
 
 <footer><div class="wrap">© 2026 Gabriel Adley Fernandes · <span data-l="en">São Luís, Brazil</span><span data-l="pt">São Luís, Brasil</span> · <span class="mono">built from scratch</span></div></footer>
 <script src="assets/site.js"></script>
+<script src="assets/lab.js?v=4"></script>
 </body>
 </html>
