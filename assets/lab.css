@@ -175,3 +175,42 @@ body.lab-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .lab-stage iframe, .lab-spot, .lab-cursor { transition: none; }
 }
+
+/* ---------- um bloco por projeto ---------- */
+.lab-index { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 34px; }
+.lab-jump {
+  display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 7px 7px; border-radius: 999px;
+  background: var(--tile); border: 1px solid var(--line); color: var(--text); text-decoration: none;
+  font: 600 .88rem var(--font-head); transition: border-color .2s, transform .2s, background .2s;
+}
+.lab-jump:hover { border-color: var(--accent); transform: translateY(-1px); background: linear-gradient(135deg, var(--accent-soft), transparent 75%); }
+.lab-jump .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-2); }
+.lab-jump .ic svg { width: 15px; height: 15px; }
+
+.lab-list { display: grid; gap: 64px; counter-reset: demo; }
+.lab-item { position: relative; scroll-margin-top: 90px; }
+.lab-item + .lab-item::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -33px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 20%, var(--line) 80%, transparent);
+}
+.lab-item.flip .lab-main { grid-template-columns: 320px minmax(0, 1fr); }
+.lab-item.flip .lab-device { order: 2; }
+.lab-item.flip .lab-side { order: 1; }
+.lab-item.is-phone .lab-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
+.lab-item.is-phone.flip .lab-main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.lab-item.is-phone .lab-device { justify-self: center; width: 100%; max-width: 420px; }
+.lab-item .lab-main.is-max { grid-template-columns: minmax(0, 1fr) 340px; }
+.lab-item .lab-main.is-max .lab-device { order: 0; max-width: none; }
+.lab-item .lab-main.is-max .lab-side { order: 0; }
+.lab-kicker { display: flex; align-items: center; gap: 10px; }
+.lab-kicker .n {
+  font: 700 1.6rem var(--font-head); letter-spacing: 0; color: transparent;
+  -webkit-text-stroke: 1px var(--accent-2); line-height: 1;
+}
+@media (max-width: 980px) {
+  .lab-item.flip .lab-main, .lab-item.is-phone .lab-main, .lab-item.is-phone.flip .lab-main { grid-template-columns: 1fr; }
+  .lab-item.flip .lab-device, .lab-item.flip .lab-side { order: 0; }
+  .lab-item .lab-main.is-max { grid-template-columns: 1fr; }
+  .lab-list { gap: 48px; }
+  .lab-item + .lab-item::before { top: -25px; }
+}

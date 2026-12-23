@@ -268,11 +268,35 @@
   var lang = function () { return html.getAttribute('data-lang') === 'pt' ? 'pt' : 'en'; };
   var tr = function (o) { return typeof o === 'string' ? o : (o[lang()] || o.en); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var q = function (s, c) { return (c || root).querySelector(s); };
   function el(tag, cls, inner) { var e = document.createElement(tag); if (cls) e.className = cls; if (inner != null) e.innerHTML = inner; return e; }
 
-  // ---------- montagem ----------
-  var tabs = q('.lab-tabs'), main = q('.lab-main'), device = q('.lab-device'), stage = q('.lab-stage');
+  // ---------- montagem: um bloco por projeto ----------
+  var list = root.querySelector('.lab-list'), index = root.querySelector('.lab-index');
+  var TPL =
+    '<div class="lab-main">' +
+      '<div class="lab-device">' +
+        '<div class="lab-bar"><span class="lab-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lab-title"></span>' +
+        '<span class="lab-ctrl"><button type="button" data-act="pause"></button><button type="button" data-act="replay"></button><button type="button" data-act="max"></button></span></div>' +
+        '<div class="lab-stage"></div>' +
+      '</div>' +
+      '<aside class="lab-side" aria-live="polite"><p class="lab-kicker"><span class="n"></span><span class="t"></span></p><h3></h3><p class="lab-pitch"></p><ol class="lab-steps"></ol>' +
+      '<div class="lab-links"><a class="btn outline sm" href="#"></a></div></aside>' +
+    '</div>';
+  var instances = [];
+  PROJECTS.forEach(function (p, i) {
+    var a = el('a', 'lab-jump', '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p.icon + '</svg></span><b></b>');
+    a.href = '#demo-' + p.id; a.querySelector('b').textContent = p.name.replace('Alphatherm ', '');
+    index.append(a);
+    instances.push(mount(p, i));
+  });
+
+  function mount(cur, idx) {
+  var block = el('article', 'lab-item' + (idx % 2 ? ' flip' : '') + (cur.kind === 'phone' ? ' is-phone' : ''));
+  block.id = 'demo-' + cur.id;
+  block.innerHTML = TPL;
+  list.append(block);
+  var q = function (s, c) { return (c || block).querySelector(s); };
+  var main = q('.lab-main'), device = q('.lab-device'), stage = q('.lab-stage');
   var titleEl = q('.lab-title'), side = q('.lab-side');
   var btnPause = q('[data-act="pause"]'), btnReplay = q('[data-act="replay"]'), btnMax = q('[data-act="max"]');
 
@@ -286,15 +310,8 @@
   end.hidden = true; tour.hidden = true;
   stage.append(tour, cover, end);
 
-  PROJECTS.forEach(function (p, i) {
-    var b = el('button', 'lab-tab', '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p.icon + '</svg></span><span><b>' + p.name + '</b><small></small></span>');
-    b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.i = i;
-    b.addEventListener('click', function () { select(i, true); });
-    tabs.append(b);
-  });
-
   // ---------- estado ----------
-  var cur = null, frame = null, token = 0, paused = false, autoPaused = false, playing = false;
+  var frame = null, token = 0, paused = false, autoPaused = false, playing = false;
   var base = 1, cam = { s: 1, tx: 0, ty: 0 }, camTarget = null, chapters = [], chapterNow = -1, started = false, visible = false;
   var typeTok = 0;
 
@@ -312,9 +329,8 @@
 
   // ---------- textos ----------
   function paintTexts() {
-    Array.prototype.forEach.call(tabs.children, function (b, i) { b.querySelector('small').textContent = tr(PROJECTS[i].tag); });
-    if (!cur) return;
-    q('.lab-kicker').textContent = tr(T.kicker);
+    q('.lab-kicker .n').textContent = String(idx + 1).padStart(2, '0');
+    q('.lab-kicker .t').textContent = tr(cur.tag);
     q('h3', side).textContent = cur.name;
     q('.lab-pitch').textContent = tr(cur.pitch);
     var ol = q('.lab-steps');
@@ -523,8 +539,8 @@
 
   // ---------- tocar ----------
   async function play(ci) {
-    if (!cur) return;
     ci = ci || 0;
+    instances.forEach(function (o, k) { if (k !== idx && o) o.pause(); });
     var tk = ++token;
     started = true; paused = false; autoPaused = false; playing = true;
     setPauseBtn();
@@ -575,10 +591,7 @@
     }
   }
 
-  function select(i, autoplay) {
-    token++; typeTok++; playing = false; paused = false;
-    cur = PROJECTS[i];
-    Array.prototype.forEach.call(tabs.children, function (b, k) { b.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+  function init() {
     device.classList.toggle('phone', cur.kind === 'phone');
     buildChapters(); chapterNow = -1;
     camTarget = null;
@@ -586,8 +599,8 @@
     makeFrame();
     tour.hidden = true; end.hidden = true;
     setPauseBtn();
-    if (autoplay && !reduce) play(0);
-    else { cover.hidden = false; cover.style.backgroundImage = 'radial-gradient(60% 70% at 50% 45%, rgba(139,92,246,.25), rgba(8,10,20,.72)), url(' + cur.poster + ')'; }
+    cover.hidden = false;
+    cover.style.backgroundImage = 'radial-gradient(60% 70% at 50% 45%, rgba(139,92,246,.25), rgba(8,10,20,.72)), url(' + cur.poster + ')';
   }
 
   // ---------- controles ----------
@@ -614,7 +627,7 @@
 
   // começa sozinho quando a seção aparece; pausa quando sai da tela
   btnPause.innerHTML = IC.play; btnReplay.innerHTML = IC.replay; btnMax.innerHTML = IC.max;
-  select(0, false);
+  init();
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -624,5 +637,7 @@
         if (visible && autoPaused) { paused = false; autoPaused = false; setPauseBtn(); }
       });
     }, { threshold: 0.45 }).observe(stage);
+  }
+  return { pause: function () { if (playing && !paused) { paused = true; autoPaused = false; setPauseBtn(); } } };
   }
 })();
