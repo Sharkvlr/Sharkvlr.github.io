@@ -1,0 +1,2332 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Alphatasker · demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /*
+    DIREÇÃO · ATMOSFERA FRIA — 200%
+    Stack completo:
+    · Aurora (2 camadas independentes) + Drift de partículas + Grid lines
+    · Cursor spotlight reativo · Tilt 3D no Lote card
+    · Sparklines nos stats · Edge lights nas seções
+    · Counter animado · Ripple + arrow slide no botão
+    · Termômetro com waveform · Tooltips on hover · Scroll progress bar
+  */
+  :root{
+    --ink:#06080c; --ink-2:#0a0e15;
+    --glass-bg:rgba(20,28,42,0.55); --glass-bg-2:rgba(28,38,56,0.42);
+    --glass-bg-3:rgba(12,18,28,0.7);
+    --glass-bd:rgba(156,230,255,0.14); --glass-bd-2:rgba(255,255,255,0.06);
+    --glass-bd-3:rgba(156,230,255,0.06);
+    --text:#eef3fb; --muted:#8b9bb4; --dim:#5a6a82; --darker:#3a4554;
+    --accent:#1f6feb; --accent-2:#4d8eff;
+    --frost:#5fe3ff; --frost-2:#9ce6ff; --frost-3:#bef3ff;
+    --violet:#6a4dff; --violet-2:#8a6dff;
+    --green:#4ad98a; --green-2:#6ce8a0; --amber:#f3b85a; --red:#ff6b6b;
+    --grad:linear-gradient(135deg,#5fe3ff 0%,#1f6feb 50%,#6a4dff 100%);
+    --grad-conic:conic-gradient(from 180deg at 50% 50%,#5fe3ff 0deg,#1f6feb 120deg,#6a4dff 240deg,#5fe3ff 360deg);
+    --pad-page:48px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  html,body{background:var(--ink);color:var(--text);font-family:'Geist',-apple-system,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+  .mono{font-family:'Geist Mono',monospace}
+
+  /* ============= LAYER 0 · AURORA + DRIFT + GRID + SPOTLIGHT ============= */
+  .bg-stack{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .bg-aurora{position:absolute;inset:-10%;background:radial-gradient(ellipse 80% 50% at 20% 0%,rgba(95,227,255,0.18),transparent 60%),radial-gradient(ellipse 70% 40% at 80% 10%,rgba(106,77,255,0.14),transparent 60%),radial-gradient(ellipse 60% 80% at 50% 110%,rgba(31,111,235,0.12),transparent 70%);animation:aurora 18s ease-in-out infinite}
+  .bg-aurora-2{position:absolute;inset:-10%;background:radial-gradient(ellipse 50% 40% at 70% 30%,rgba(95,227,255,0.10),transparent 60%),radial-gradient(ellipse 60% 50% at 10% 70%,rgba(106,77,255,0.08),transparent 60%);animation:aurora 24s ease-in-out infinite reverse;mix-blend-mode:screen}
+  @keyframes aurora{0%,100%{transform:translate(0,0) scale(1);opacity:0.8}33%{transform:translate(-3%,1%) scale(1.05);opacity:1}66%{transform:translate(2%,-2%) scale(0.98);opacity:0.9}}
+  .bg-drift{position:absolute;inset:0;background-image:radial-gradient(circle at 25% 30%,rgba(95,227,255,0.06) 0,transparent 1.5px),radial-gradient(circle at 70% 60%,rgba(255,255,255,0.03) 0,transparent 1.5px),radial-gradient(circle at 50% 80%,rgba(106,77,255,0.05) 0,transparent 2px);background-size:64px 64px,96px 96px,128px 128px;animation:drift 40s linear infinite;opacity:.85}
+  @keyframes drift{from{background-position:0 0,32px 48px,16px 80px}to{background-position:64px 64px,96px 144px,144px 208px}}
+  .bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(95,227,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(95,227,255,0.025) 1px,transparent 1px);background-size:64px 64px;mask:radial-gradient(ellipse 80% 70% at 50% 30%,#000,transparent 80%);-webkit-mask:radial-gradient(ellipse 80% 70% at 50% 30%,#000,transparent 80%);animation:gridShift 30s linear infinite}
+  @keyframes gridShift{from{background-position:0 0}to{background-position:64px 64px}}
+  .bg-spotlight{position:fixed;width:600px;height:600px;left:var(--mx,50%);top:var(--my,30%);transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(95,227,255,0.10),transparent 60%);pointer-events:none;z-index:0;transition:opacity .4s;mix-blend-mode:screen;filter:blur(20px)}
+
+  /* SCROLL PROGRESS */
+  .scroll-bar{position:fixed;top:0;left:0;height:2px;width:var(--sp,0%);background:var(--grad);box-shadow:0 0 12px var(--frost);z-index:100;transition:width .15s ease-out}
+
+  .layer{position:relative;z-index:1}
+
+  /* ============= KEYFRAMES BASE ============= */
+  @keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(95,227,255,0.7),0 0 12px rgba(95,227,255,0.6)}70%{box-shadow:0 0 0 14px rgba(95,227,255,0),0 0 16px rgba(95,227,255,0.4)}100%{box-shadow:0 0 0 0 rgba(95,227,255,0),0 0 12px rgba(95,227,255,0.6)}}
+  @keyframes pulseGreen{0%{box-shadow:0 0 0 0 rgba(74,217,138,0.6),0 0 10px rgba(74,217,138,0.6)}70%{box-shadow:0 0 0 10px rgba(74,217,138,0)}100%{box-shadow:0 0 0 0 rgba(74,217,138,0)}}
+  @keyframes shimmerText{0%{background-position:-200% center}100%{background-position:200% center}}
+  /* fadeUp SEM filter:blur — blur animado em painel grande quebra o
+     compositing do WebView2 (tela PRETA ao trocar de aba / abrir o monitor). */
+  @keyframes fadeUp{0%{opacity:0;transform:translateY(28px)}100%{opacity:1;transform:translateY(0)}}
+  @keyframes glowBreath{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,0.12),0 18px 44px rgba(31,111,235,0.45),0 0 36px rgba(95,227,255,0.36),inset 0 1px 0 rgba(255,255,255,0.22)}50%{box-shadow:0 0 0 1px rgba(255,255,255,0.2),0 24px 60px rgba(31,111,235,0.62),0 0 64px rgba(95,227,255,0.6),inset 0 1px 0 rgba(255,255,255,0.32)}}
+  @keyframes breath{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  @keyframes scanLine{0%{transform:translateX(-100%);opacity:0}20%{opacity:0.9}80%{opacity:0.9}100%{transform:translateX(120%);opacity:0}}
+  @keyframes statusBlink{0%,70%,100%{opacity:1}85%{opacity:0.35}}
+  @keyframes waveform{0%,100%{height:6px}25%{height:14px}50%{height:8px}75%{height:18px}}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @keyframes ripple{0%{transform:scale(0);opacity:0.6}100%{transform:scale(4);opacity:0}}
+  @keyframes glowOrbit{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+  @keyframes sparkline{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+  /* ============= TOPBAR ============= */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:22px var(--pad-page);background:linear-gradient(to bottom,rgba(6,8,12,0.7),transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--glass-bd-3)}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logomark{width:52px;height:52px;border-radius:14px;background:linear-gradient(145deg,rgba(28,38,56,0.9),rgba(10,14,21,0.95));display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(95,227,255,0.18),0 10px 32px rgba(31,111,235,0.32),0 0 28px rgba(95,227,255,0.22),inset 0 1px 0 rgba(255,255,255,0.08);position:relative;animation:breath 4s ease-in-out infinite}
+  .logomark img{width:72%;height:72%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 2px 6px rgba(31,111,235,0.5))}
+  .logomark::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,0.14),transparent 55%);pointer-events:none}
+  .logomark::before{content:"";position:absolute;inset:-2px;border-radius:16px;background:var(--grad-conic);opacity:0;transition:opacity .3s;animation:spin 8s linear infinite;z-index:0;filter:blur(8px)}
+  .logomark:hover::before{opacity:0.55}
+  .brand-text h1{font-size:22px;font-weight:600;letter-spacing:-0.4px;line-height:1}
+  .brand-text .role{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--frost);margin-top:6px;font-weight:500;display:flex;align-items:center;gap:8px}
+  .brand-text .role::before{content:"·";color:var(--dim)}
+
+  .topbar-right{display:flex;align-items:center;gap:18px}
+
+  /* TERMÔMETRO com waveform */
+  .thermometer{display:flex;align-items:center;gap:14px;padding:11px 18px;background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:999px;backdrop-filter:blur(20px);position:relative;overflow:hidden}
+  .thermometer::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(95,227,255,0.1),transparent);transform:translateX(-100%);animation:scanLine 6s ease-in-out infinite;animation-delay:1s}
+  .thermometer .icon{width:14px;height:14px;border-radius:50%;background:var(--grad);animation:pulseRing 2.4s ease-out infinite;flex-shrink:0}
+  .thermometer .waveform{display:flex;align-items:center;gap:2px;height:18px}
+  .thermometer .waveform span{width:2px;background:var(--frost);border-radius:2px;animation:waveform 1.2s ease-in-out infinite;box-shadow:0 0 6px var(--frost)}
+  .thermometer .waveform span:nth-child(1){animation-delay:0s;height:8px}
+  .thermometer .waveform span:nth-child(2){animation-delay:0.15s;height:14px}
+  .thermometer .waveform span:nth-child(3){animation-delay:0.3s;height:10px}
+  .thermometer .waveform span:nth-child(4){animation-delay:0.45s;height:16px}
+  .thermometer .waveform span:nth-child(5){animation-delay:0.6s;height:8px}
+  .thermometer .txt{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+  .thermometer .txt b{color:var(--frost);font-weight:600}
+
+  .btn-login{padding:11px 18px;background:rgba(31,111,235,0.12);border:1px solid rgba(95,227,255,0.22);color:var(--text);font-size:13.5px;font-weight:500;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .2s;backdrop-filter:blur(20px);position:relative;overflow:hidden}
+  .btn-login::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.08),transparent 50%);pointer-events:none}
+  .btn-login:hover{background:rgba(31,111,235,0.24);border-color:var(--frost);box-shadow:0 0 20px rgba(95,227,255,0.25),0 8px 20px rgba(0,0,0,0.3)}
+  .btn-login svg{width:14px;height:14px}
+  .version{font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--dim);padding:6px 10px;border:1px solid var(--glass-bd-3);border-radius:6px;background:var(--glass-bg-3)}
+
+  /* ============= TABS ============= */
+  .tabs{display:flex;padding:0 var(--pad-page);gap:8px;margin-top:8px}
+  .tab{padding:13px 26px;background:var(--glass-bg-2);border:1px solid var(--glass-bd-2);border-radius:10px 10px 0 0;cursor:pointer;font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:12px;transition:all .2s;backdrop-filter:blur(20px);position:relative}
+  .tab .num{color:var(--dim);font-size:11.5px}
+  .tab:hover{color:var(--text);background:var(--glass-bg)}
+  .tab.active{background:var(--glass-bg);border-color:var(--glass-bd);color:var(--text);box-shadow:0 -6px 28px rgba(95,227,255,0.2)}
+  .tab.active::before{content:"";position:absolute;top:-1px;left:14px;right:14px;height:2px;background:var(--grad);background-size:200% 100%;border-radius:2px;box-shadow:0 0 14px var(--frost);animation:shimmerText 3s linear infinite}
+  .tab.active .num{color:var(--frost)}
+
+  .rule{height:1px;background:linear-gradient(to right,transparent,var(--glass-bd) 15%,var(--glass-bd) 85%,transparent);margin:0 var(--pad-page)}
+
+  /* ============= PAGE ============= */
+  .page{padding:48px var(--pad-page) 120px}
+  .max{max-width:1280px;margin:0 auto}
+
+  /* HERO */
+  .hero{display:grid;grid-template-columns:1fr auto;gap:48px;align-items:flex-end;margin-bottom:48px}
+  .eyebrow{font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;color:var(--frost);margin-bottom:18px;font-weight:500;display:flex;align-items:center;gap:14px}
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--frost);animation:pulseRing 2.4s ease-out infinite;animation-delay:0.6s}
+  .eyebrow .line{flex:1;max-width:80px;height:1px;background:linear-gradient(90deg,var(--frost),transparent)}
+  .hero h2{font-size:52px;line-height:1.04;letter-spacing:-1.6px;font-weight:500}
+  .hero h2 b{font-weight:700;background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmerText 8s linear infinite}
+  .hero p{color:var(--muted);font-size:16.5px;margin-top:22px;max-width:640px;line-height:1.65}
+  .hero p .pill{display:inline-block;padding:3px 12px;border:1px solid var(--glass-bd);border-radius:8px;font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--frost);letter-spacing:0.4px;background:rgba(95,227,255,0.06)}
+
+  /* LOTE CARD com tilt 3D */
+  .lote-card{padding:20px 26px;background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:16px;backdrop-filter:blur(20px);box-shadow:0 18px 56px rgba(0,0,0,0.36),inset 0 1px 0 rgba(255,255,255,0.06),0 0 48px rgba(95,227,255,0.10);min-width:320px;position:relative;overflow:hidden;animation:fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) both;animation-delay:0.1s;transform-style:preserve-3d;transition:transform .15s ease-out}
+  .lote-card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--frost),transparent);opacity:0.7}
+  .lote-card::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(95,227,255,0.10) 50%,transparent 100%);transform:translateX(-100%);animation:scanLine 8s ease-in-out infinite;animation-delay:2s;pointer-events:none}
+  .lote-card .label{font-family:'Geist Mono',monospace;font-size:11.5px;letter-spacing:1.9px;text-transform:uppercase;color:var(--dim);font-weight:500;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .lote-card .label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--glass-bd-2),transparent)}
+  .lote-card .id-wrap{display:flex;align-items:baseline;gap:8px}
+  .lote-card .id{font-family:'Geist Mono',monospace;font-size:26px;font-weight:600;background:linear-gradient(110deg,#5fe3ff 10%,#4d8eff 30%,#6a4dff 50%,#4d8eff 70%,#5fe3ff 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmerText 6s linear infinite;letter-spacing:0}
+  .lote-card .seq{font-family:'Geist Mono',monospace;font-size:13px;color:var(--dim);letter-spacing:0.5px}
+  .lote-card .status-row{margin-top:14px;display:flex;align-items:center;gap:12px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .lote-card .status-row .ok-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulseGreen 2.6s ease-in-out infinite}
+  .lote-card .meta-mini{margin-top:14px;padding-top:14px;border-top:1px solid var(--glass-bd-2);display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:0.5px}
+
+  /* STATS GRID */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px}
+  .stat{padding:24px 26px;background:var(--glass-bg);border:1px solid var(--glass-bd-2);border-radius:16px;backdrop-filter:blur(20px);position:relative;overflow:hidden;animation:fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) both;transition:transform .3s cubic-bezier(0.16,1,0.3,1),border-color .25s,box-shadow .25s}
+  .stat:nth-child(1){animation-delay:0.2s}
+  .stat:nth-child(2){animation-delay:0.28s}
+  .stat:nth-child(3){animation-delay:0.36s}
+  .stat:nth-child(4){animation-delay:0.44s}
+  .stat:hover{transform:translateY(-5px);border-color:rgba(95,227,255,0.32);box-shadow:0 18px 44px rgba(0,0,0,0.42),0 0 36px rgba(95,227,255,0.22)}
+  .stat::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--frost) 30%,var(--accent) 70%,transparent);background-size:200% 100%;opacity:0.75;animation:shimmerText 4s linear infinite}
+  .stat::after{content:"";position:absolute;inset:-1px;background:radial-gradient(circle at 80% 0%,rgba(95,227,255,0.14),transparent 50%);pointer-events:none;opacity:0;transition:opacity .3s}
+  .stat:hover::after{opacity:1}
+  .stat-spark{position:absolute;bottom:0;left:0;right:0;height:46px;opacity:0.5;pointer-events:none;animation:sparkline 6s ease-in-out infinite}
+  .stat-spark path{stroke:var(--frost);stroke-width:1.5;fill:none;filter:drop-shadow(0 0 4px var(--frost))}
+  .stat-spark.area{stroke:none;fill:url(#sparkGrad);opacity:0.3}
+  .stat .label{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:14px;display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+  .stat .label .badge{padding:2px 8px;font-size:10px;letter-spacing:1px;background:rgba(95,227,255,0.10);border:1px solid rgba(95,227,255,0.2);border-radius:4px;color:var(--frost)}
+  .stat .value{font-size:38px;font-weight:600;letter-spacing:-0.9px;line-height:1.1;color:var(--text);position:relative;z-index:1}
+  .stat.frost .value{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat.green .value{color:var(--green)}
+  .stat.violet .value{color:var(--violet-2)}
+  .stat .sub{margin-top:10px;font-family:'Geist Mono',monospace;font-size:12px;color:var(--dim);letter-spacing:0.3px;display:flex;align-items:center;gap:6px;position:relative;z-index:1}
+  .stat .sub .trend{color:var(--green);font-size:11px}
+
+  /* SECTIONS */
+  .section{background:var(--glass-bg);border:1px solid var(--glass-bd-2);border-radius:18px;backdrop-filter:blur(20px);padding:32px 36px;margin-bottom:20px;box-shadow:0 18px 52px rgba(0,0,0,0.28),inset 0 1px 0 rgba(255,255,255,0.05);position:relative;overflow:hidden;animation:fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) both}
+  .section:nth-of-type(1){animation-delay:0.5s}
+  .section:nth-of-type(2){animation-delay:0.6s}
+  .section::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(95,227,255,0.4) 50%,transparent)}
+  .section::after{content:"";position:absolute;left:0;right:0;bottom:30%;height:90px;background:linear-gradient(180deg,transparent,rgba(95,227,255,0.10),transparent);transform:translateX(-100%);animation:scanLine 14s ease-in-out infinite;animation-delay:4s;pointer-events:none}
+  .section:nth-of-type(2)::after{animation-delay:9s}
+  .section-edge{position:absolute;top:0;left:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,var(--frost) 50%,transparent);opacity:0.5}
+  .section-edge.right{left:auto;right:0}
+
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:26px;padding-bottom:22px;border-bottom:1px solid var(--glass-bd-2)}
+  .section-head .label{font-size:18px;font-weight:600;display:flex;align-items:center;gap:18px}
+  .section-head .label .nm{font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:1.3px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600;padding:6px 14px;border:1px solid var(--glass-bd);border-radius:8px;position:relative}
+  .section-head .label .nm::before{content:"";position:absolute;inset:0;background:rgba(95,227,255,0.04);border-radius:inherit}
+  .section-head .hint{font-family:'Geist Mono',monospace;font-size:12px;color:var(--dim);letter-spacing:0.3px;display:flex;align-items:center;gap:8px}
+  .section-head .hint::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--dim)}
+
+  /* FORM ROW */
+  .form-row{display:grid;grid-template-columns:200px 1fr 1.4fr;gap:20px}
+  .field{display:flex;flex-direction:column}
+  .field .lbl{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+  .field .lbl .req{color:var(--frost);font-size:10px;padding:1px 6px;border:1px solid var(--glass-bd);border-radius:4px;letter-spacing:0.5px}
+  .input-wrap{position:relative;background:rgba(6,8,12,0.65);border:1px solid var(--glass-bd-2);border-radius:12px;transition:all .2s;overflow:hidden}
+  .input-wrap::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--frost) 50%,transparent);opacity:0;transition:opacity .2s}
+  .input-wrap:focus-within::before{opacity:0.6;animation:scanLine 2s ease-in-out infinite}
+  .input-wrap:focus-within{border-color:var(--frost);box-shadow:0 0 0 3px rgba(95,227,255,0.14),0 0 28px rgba(95,227,255,0.2)}
+  .input-wrap input{width:100%;background:transparent;border:0;padding:14px 18px;color:var(--text);font-family:'Geist',sans-serif;font-size:15.5px;outline:none;caret-color:var(--frost)}
+  .input-wrap input.mono{font-family:'Geist Mono',monospace;font-size:15px;letter-spacing:0.3px}
+
+  /* TABELA */
+  .table-head{display:grid;grid-template-columns:36px 1.3fr 1.5fr 1.2fr 1.6fr 130px 32px;gap:12px;padding:0 6px 16px;border-bottom:1px solid var(--glass-bd-2);font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);font-weight:500}
+  .row{display:grid;grid-template-columns:36px 1.3fr 1.5fr 1.2fr 1.6fr 130px 32px;gap:12px;padding:14px 6px;align-items:center;border-bottom:1px solid rgba(255,255,255,0.03);transition:background .2s;position:relative}
+  .row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--frost);opacity:0;transition:opacity .2s}
+  .row:hover{background:rgba(95,227,255,0.035)}
+  .row:hover::before{opacity:0.6}
+  .row .idx{font-family:'Geist Mono',monospace;font-size:13px;color:var(--dim);text-align:center}
+  .row .cell{background:rgba(6,8,12,0.5);border:1px solid var(--glass-bd-2);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'Geist',sans-serif;font-size:14.5px;width:100%;outline:none;transition:all .2s}
+  .row .cell:focus{border-color:var(--frost);box-shadow:0 0 0 2px rgba(95,227,255,0.14)}
+  .row .cell.mono{font-family:'Geist Mono',monospace;font-size:13.5px;letter-spacing:0.3px}
+  .row .x{background:transparent;border:0;color:var(--dim);font-size:20px;cursor:pointer;width:30px;height:30px;border-radius:8px;transition:all .15s;display:flex;align-items:center;justify-content:center}
+  .row .x:hover{color:var(--red);background:rgba(255,107,107,0.10);box-shadow:0 0 12px rgba(255,107,107,0.2)}
+
+  /* TOOLTIP */
+  [data-tip]{position:relative}
+  [data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:6px 12px;background:rgba(6,8,12,0.95);border:1px solid var(--glass-bd);border-radius:6px;font-family:'Geist Mono',monospace;font-size:11px;color:var(--frost);letter-spacing:0.5px;white-space:nowrap;z-index:50;pointer-events:none;backdrop-filter:blur(20px);box-shadow:0 8px 24px rgba(0,0,0,0.5)}
+
+  /* FOOTER */
+  .footer{position:fixed;bottom:0;left:0;right:0;padding:20px var(--pad-page);background:linear-gradient(to top,var(--ink) 40%,rgba(6,8,12,0.7));backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:space-between;z-index:10;border-top:1px solid var(--glass-bd-3)}
+  .footer-info{font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:0.4px;color:var(--muted);display:flex;align-items:center;gap:14px}
+  .footer-info b{color:var(--frost);font-weight:500}
+  /* Rodapé de direitos autorais — sutil, centralizado na barra inferior */
+  .copyright{position:fixed;bottom:21px;left:50%;transform:translateX(-50%);z-index:11;
+    font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:1px;color:var(--dim);
+    pointer-events:none;white-space:nowrap;user-select:none}
+  .copyright .sym{color:var(--muted)}
+  .footer-info .live-dot{width:8px;height:8px;border-radius:50%;background:var(--frost);animation:pulseRing 2.4s ease-out infinite}
+
+  .btn-primary{display:inline-flex;align-items:center;gap:16px;padding:18px 36px;background:var(--grad);color:#fff;font-size:16px;font-weight:600;letter-spacing:0.4px;border:0;border-radius:16px;cursor:pointer;transition:transform .25s cubic-bezier(0.16,1,0.3,1);position:relative;overflow:hidden;animation:glowBreath 3.5s ease-in-out infinite}
+  .btn-primary::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.2),transparent 50%);pointer-events:none}
+  .btn-primary::after{content:"";position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent);transform:translateX(-200%) skewX(-20deg);animation:scanLine 4s ease-in-out infinite;animation-delay:1s;pointer-events:none}
+  .btn-primary:hover{transform:translateY(-3px) scale(1.025)}
+  .btn-primary .arrow{font-size:18px;transition:transform .2s}
+  .btn-primary:hover .arrow{transform:translateX(4px)}
+  .btn-primary .count{background:rgba(0,0,0,0.28);padding:5px 14px;border-radius:10px;font-size:13px;font-family:'Geist Mono',monospace;border:1px solid rgba(255,255,255,0.12)}
+  .btn-primary .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,0.4);transform:scale(0);animation:ripple 0.8s ease-out;pointer-events:none}
+
+  .caption{position:fixed;bottom:14px;right:18px;font-family:'Geist Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:1px;padding:4px 10px;background:var(--glass-bg-3);border:1px solid var(--glass-bd-3);border-radius:6px;backdrop-filter:blur(20px);display:none}
+
+  /* ============= MODAL DE LOGIN ============= */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(2,4,10,0.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:200;animation:fadeIn .25s ease-out}
+  .modal-backdrop.active{display:flex}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .dialog{width:620px;max-width:92vw;background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(156,230,255,0.06),0 40px 100px rgba(0,0,0,0.6),0 0 100px rgba(31,111,235,0.2),0 0 60px rgba(95,227,255,0.14);position:relative;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);animation:fadeUp 0.6s cubic-bezier(0.16,1,0.3,1);transform-style:preserve-3d;transition:transform .2s ease-out}
+  .dialog .accent-bar{height:3px;background:var(--grad);background-size:200% 100%;animation:shimmerText 4s linear infinite;box-shadow:0 0 24px rgba(95,227,255,0.55)}
+  .dialog::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(95,227,255,0.08) 50%,transparent 100%);transform:translateX(-100%);animation:scanLine 10s ease-in-out infinite;animation-delay:3s;pointer-events:none;border-radius:inherit}
+  .dialog .body{padding:36px 44px 28px;position:relative}
+  .dialog .eyebrow{font-family:'Geist Mono',monospace;font-size:12.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--frost);font-weight:500;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .dialog .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--frost);animation:pulseRing 2.4s ease-out infinite}
+  .dialog .eyebrow .line{flex:1;max-width:64px;height:1px;background:linear-gradient(90deg,var(--frost),transparent)}
+  .dialog h2{font-size:34px;line-height:1.06;letter-spacing:-1px;color:var(--text);font-weight:500}
+  .dialog h2 b{font-weight:700;background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmerText 6s linear infinite}
+  .dialog .desc{color:var(--muted);font-size:14.5px;margin-top:14px;line-height:1.6;max-width:480px}
+  .dialog .desc .badge-sec{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;background:rgba(74,217,138,0.10);border:1px solid rgba(74,217,138,0.32);border-radius:6px;font-family:'Geist Mono',monospace;font-size:11px;color:var(--green);letter-spacing:0.5px;margin-left:4px;vertical-align:middle}
+  .dialog .desc .badge-sec::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+  .dialog .divider{height:1px;background:linear-gradient(90deg,transparent,var(--glass-bd) 30%,var(--glass-bd) 70%,transparent);margin:24px 0 22px}
+  .dialog .field{margin-bottom:22px}
+  .dialog .field .lbl{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+  .dialog .field .lbl .req{color:var(--frost);font-size:10px;padding:1px 7px;border:1px solid var(--glass-bd);border-radius:4px;letter-spacing:0.5px}
+  .dialog .input-wrap{position:relative;background:rgba(6,8,12,0.7);border:1px solid var(--glass-bd-2);border-radius:14px;transition:all .25s;overflow:hidden}
+  .dialog .input-wrap:focus-within{border-color:var(--frost);box-shadow:0 0 0 3px rgba(95,227,255,0.16),0 0 32px rgba(95,227,255,0.22)}
+  .dialog .input-wrap input{width:100%;background:transparent;border:0;padding:16px 20px;color:var(--text);font-family:'Geist',sans-serif;font-size:18px;font-weight:500;outline:none;letter-spacing:-0.2px;caret-color:var(--frost)}
+  .dialog .input-wrap .eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--muted);cursor:pointer;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .dialog .input-wrap .eye:hover{color:var(--frost);background:rgba(95,227,255,0.08)}
+  .dialog .input-wrap .eye svg{width:18px;height:18px}
+  .dialog .foot{display:flex;align-items:center;justify-content:space-between;padding:18px 44px 28px;border-top:1px solid var(--glass-bd-2);background:rgba(6,8,12,0.3)}
+  .dialog .btn-cancel{background:transparent;border:0;color:var(--muted);font-size:14px;font-family:'Geist',sans-serif;cursor:pointer;padding:10px 14px;border-radius:8px;transition:all .15s}
+  .dialog .btn-cancel:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+  .dialog .btn-save{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;background:var(--grad);color:#fff;font-size:14.5px;font-weight:600;letter-spacing:0.3px;border:0;border-radius:12px;cursor:pointer;transition:transform .25s cubic-bezier(0.16,1,0.3,1);position:relative;overflow:hidden;animation:glowBreath 3.5s ease-in-out infinite}
+  .dialog .btn-save::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.2),transparent 50%);pointer-events:none}
+  .dialog .btn-save:hover{transform:translateY(-2px) scale(1.02)}
+  .dialog .btn-save:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+  .dialog .feedback{margin-top:14px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:0.4px;min-height:18px;opacity:0;transition:opacity .25s}
+  .dialog .feedback.show{opacity:1}
+  .dialog .feedback.ok{color:var(--green)}
+  .dialog .feedback.err{color:var(--red)}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);padding:14px 22px;background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:12px;backdrop-filter:blur(20px);font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:0.4px;color:var(--frost);opacity:0;transition:opacity .25s,transform .25s;z-index:300;box-shadow:0 14px 36px rgba(0,0,0,0.5),0 0 28px rgba(95,227,255,0.2)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* PANES (tab switching) */
+  .pane{display:none;animation:fadeUp .5s cubic-bezier(0.16,1,0.3,1)}
+  .pane.active{display:block}
+  .tab{user-select:none}
+
+  /* AUTOCOMPLETE dropdown */
+  .ac-pop{position:fixed;background:rgba(6,8,12,0.96);border:1px solid var(--glass-bd);border-radius:12px;backdrop-filter:blur(20px);box-shadow:0 18px 50px rgba(0,0,0,0.7),0 0 28px rgba(95,227,255,0.18);max-height:280px;overflow-y:auto;z-index:150;display:none;padding:4px}
+  .ac-pop.open{display:block;animation:fadeUp .18s ease-out}
+  .ac-pop::-webkit-scrollbar{width:8px}
+  .ac-pop::-webkit-scrollbar-track{background:transparent}
+  .ac-pop::-webkit-scrollbar-thumb{background:rgba(95,227,255,0.18);border-radius:4px}
+  .ac-pop::-webkit-scrollbar-thumb:hover{background:rgba(95,227,255,0.32)}
+  .ac-item{padding:9px 14px;font-size:13.5px;color:var(--text);cursor:pointer;border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:background .12s}
+  .ac-item:hover, .ac-item.kb-focus{background:rgba(95,227,255,0.12);color:var(--frost)}
+  .ac-item .meta{font-family:'Geist Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:0.5px}
+  .ac-empty{padding:14px 18px;font-family:'Geist Mono',monospace;font-size:12px;color:var(--dim);letter-spacing:0.5px;text-align:center}
+
+  /* Row status badge na coluna 1 (OK/?/X depois do setor) */
+  .row .status-tag{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;font-family:'Geist Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.5px}
+  .row .status-tag.ok{background:rgba(74,217,138,0.12);color:var(--green);border:1px solid rgba(74,217,138,0.32)}
+  .row .status-tag.warn{background:rgba(243,184,90,0.12);color:var(--amber);border:1px solid rgba(243,184,90,0.32)}
+  .row .status-tag.err{background:rgba(255,107,107,0.12);color:var(--red);border:1px solid rgba(255,107,107,0.32)}
+
+  /* ============= FECHAR O.S. STYLES ============= */
+  /* (mockup frontend-design-fechar.html — campos grandes + chips + resultado) */
+  .filtros{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+  .field-big{display:flex;flex-direction:column}
+  .field-big .lbl{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+  .field-big .lbl .req{color:var(--frost);font-size:10px;padding:1px 6px;border:1px solid var(--glass-bd);border-radius:4px;letter-spacing:0.5px}
+  .field-big .input-wrap{background:rgba(6,8,12,0.65);border:1px solid var(--glass-bd-2);border-radius:14px;transition:all .2s;position:relative;overflow:hidden}
+  .field-big .input-wrap::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--frost) 50%,transparent);opacity:0;transition:opacity .2s}
+  .field-big .input-wrap:focus-within::before{opacity:0.6}
+  .field-big .input-wrap:focus-within{border-color:var(--frost);box-shadow:0 0 0 3px rgba(95,227,255,0.14),0 0 28px rgba(95,227,255,0.2)}
+  .field-big input{width:100%;background:transparent;border:0;padding:20px 22px;color:var(--text);font-family:'Geist Mono',monospace;font-size:28px;font-weight:500;outline:none;caret-color:var(--frost)}
+
+  .tec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .chip{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:rgba(6,8,12,0.5);border:1px solid var(--glass-bd-2);border-radius:14px;transition:all .25s;position:relative;overflow:hidden;cursor:pointer}
+  .chip::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--frost),transparent);opacity:0;transition:opacity .2s}
+  .chip:hover{border-color:rgba(95,227,255,0.32);background:rgba(95,227,255,0.04);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.3),0 0 20px rgba(95,227,255,0.12)}
+  .chip:hover::before{opacity:0.6}
+  .chip.selected{border-color:var(--frost);background:rgba(95,227,255,0.08);box-shadow:0 0 0 1px var(--frost),0 8px 24px rgba(0,0,0,0.4),0 0 28px rgba(95,227,255,0.22)}
+  .chip.selected::before{opacity:0.7}
+  .chip .nome{font-weight:600;font-size:14.5px;color:var(--text)}
+  .chip .mat{font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--dim)}
+
+  .res-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px}
+  .res-num{display:flex;align-items:flex-end;gap:18px}
+  .res-num .big{font-size:120px;line-height:0.88;letter-spacing:-4px;font-weight:600;background:linear-gradient(110deg,#5fe3ff 10%,#4d8eff 30%,#6a4dff 50%,#4d8eff 70%,#5fe3ff 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmerText 6s linear infinite;display:inline-block}
+  .res-num .label{font-size:38px;color:var(--text);padding-bottom:18px;letter-spacing:-0.5px;font-weight:500}
+  .res-sub{text-align:right;font-family:'Geist Mono',monospace;font-size:13.5px;letter-spacing:0.5px;color:var(--muted);padding-bottom:10px;line-height:1.7}
+  .res-sub b{color:var(--text);font-weight:500}
+
+  .breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;padding:28px;border:1px solid var(--glass-bd-2);border-radius:14px;margin-bottom:24px;background:rgba(6,8,12,0.4);position:relative;overflow:hidden}
+  .breakdown::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--frost) 50%,transparent);opacity:0.5}
+  .bd{position:relative}
+  .bd .v{font-size:40px;line-height:1;letter-spacing:-0.6px;font-weight:600;color:var(--text)}
+  .bd .v.green{color:var(--green)}
+  .bd .l{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);font-weight:500;margin-top:12px}
+
+  .os-list{display:flex;flex-direction:column}
+  .os-row{display:grid;grid-template-columns:46px 140px 110px 140px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center;transition:background .2s;position:relative}
+  .os-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--frost);opacity:0;transition:opacity .2s}
+  .os-row:hover{background:rgba(95,227,255,0.035)}
+  .os-row:hover::before{opacity:0.6}
+  .os-row .idx{font-family:'Geist Mono',monospace;font-size:13.5px;color:var(--dim);text-align:right}
+  .os-row .num{font-family:'Geist Mono',monospace;font-weight:600;color:var(--text);font-size:15px;letter-spacing:0.5px}
+  .badge{display:inline-flex;padding:6px 12px;border-radius:8px;font-family:'Geist Mono',monospace;font-size:11.5px;font-weight:600;letter-spacing:1px}
+  .badge.a{background:rgba(74,217,138,0.12);color:var(--green);border:1px solid rgba(74,217,138,0.32)}
+  .badge.p{background:rgba(243,184,90,0.12);color:var(--amber);border:1px solid rgba(243,184,90,0.32)}
+  .os-row .date{font-family:'Geist Mono',monospace;font-size:13.5px;color:var(--muted)}
+  .os-row .setor{color:var(--muted);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* Cor amber/green helpers (já existem em parts, garantindo) */
+  .stat.green .value{color:var(--green)}
+
+  /* ============= MONITOR OVERLAY (execução em lote) ============= */
+  @keyframes progressShine{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+  @keyframes typingCursor{0%,49%{opacity:1}50%,100%{opacity:0}}
+  @keyframes pulseGreen{0%{box-shadow:0 0 0 0 rgba(74,217,138,0.6),0 0 12px rgba(74,217,138,0.6)}70%{box-shadow:0 0 0 14px rgba(74,217,138,0)}100%{box-shadow:0 0 0 0 rgba(74,217,138,0)}}
+  #monitorOverlay{position:fixed;inset:0;z-index:250;background:#070a10;display:none;flex-direction:column;overflow:hidden}
+  #monitorOverlay.active{display:flex;animation:fadeIn .3s ease-out}
+  #monitorOverlay .accent-bar{height:3px;background:var(--grad);background-size:200% 100%;animation:shimmerText 4s linear infinite;box-shadow:0 0 16px rgba(95,227,255,0.4);flex-shrink:0}
+  #monitorOverlay .mon-layer{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0}
+  #monitorOverlay .mon-head{padding:20px 44px 14px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:start}
+  #monitorOverlay .mon-head .eyebrow{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--frost);margin-bottom:10px;font-weight:500;display:flex;align-items:center;gap:14px}
+  #monitorOverlay .mon-head .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--frost);animation:pulseRing 2.4s ease-out infinite}
+  #monitorOverlay .mon-head h2{font-size:32px;line-height:1.04;letter-spacing:-1.2px;color:var(--text);font-weight:500}
+  #monitorOverlay .mon-head h2 b{font-weight:700;background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmerText 8s linear infinite}
+  #monitorOverlay .mon-head .lote{font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--muted);margin-top:10px;letter-spacing:0.6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  #monitorOverlay .mon-head .lote b{font-weight:500;color:var(--frost)}
+  #monitorOverlay .status-pill{display:inline-flex;align-items:center;gap:14px;padding:12px 22px;background:rgba(74,217,138,0.10);border:1px solid rgba(74,217,138,0.32);border-radius:999px;font-family:'Geist Mono',monospace;font-size:13px;letter-spacing:1.8px;text-transform:uppercase;color:var(--green);font-weight:600;position:relative;overflow:hidden;white-space:nowrap}
+  #monitorOverlay .status-pill .pulse{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulseGreen 1.8s ease-out infinite}
+  #monitorOverlay .status-pill.exec{color:var(--green);background:rgba(74,217,138,0.10);border-color:rgba(74,217,138,0.32)}
+  #monitorOverlay .status-pill.exec .pulse{background:var(--green)}
+  #monitorOverlay .status-pill.paused{color:var(--amber);background:rgba(243,184,90,0.10);border-color:rgba(243,184,90,0.32)}
+  #monitorOverlay .status-pill.paused .pulse{background:var(--amber);animation:none}
+  #monitorOverlay .status-pill.done{color:var(--frost);background:rgba(95,227,255,0.10);border-color:rgba(95,227,255,0.32)}
+  #monitorOverlay .status-pill.done .pulse{background:var(--frost);animation:none}
+  #monitorOverlay .status-pill.err{color:var(--red);background:rgba(255,107,107,0.10);border-color:rgba(255,107,107,0.32)}
+  #monitorOverlay .status-pill.err .pulse{background:var(--red);animation:none}
+  #monitorOverlay .progress-block{padding:0 44px;margin-bottom:12px}
+  #monitorOverlay .prog-card{background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:14px;padding:18px 24px;position:relative;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.28),inset 0 1px 0 rgba(255,255,255,0.06),0 0 32px rgba(95,227,255,0.08)}
+  #monitorOverlay .prog-card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--frost) 50%,transparent)}
+  #monitorOverlay .prog-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+  #monitorOverlay .prog-info{display:flex;align-items:baseline;gap:14px}
+  #monitorOverlay .prog-info .lbl{font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:500;padding:5px 11px;border:1px solid var(--glass-bd);border-radius:6px}
+  #monitorOverlay .prog-info .cur{font-size:44px;font-weight:600;letter-spacing:-1.4px;line-height:1;background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmerText 5s linear infinite}
+  #monitorOverlay .prog-info .sep{font-family:'Geist Mono',monospace;font-size:22px;color:var(--dim)}
+  #monitorOverlay .prog-info .total{font-size:28px;font-weight:400;color:var(--text);letter-spacing:-0.4px}
+  #monitorOverlay .prog-pct{font-family:'Geist Mono',monospace;font-size:18px;color:var(--frost);font-weight:600;letter-spacing:0.5px;padding:5px 12px;border:1px solid var(--glass-bd);border-radius:6px;background:rgba(95,227,255,0.06)}
+  #monitorOverlay .prog-bar{height:6px;background:rgba(6,8,12,0.7);border-radius:3px;overflow:hidden;position:relative;border:1px solid var(--glass-bd-2)}
+  #monitorOverlay .prog-bar .fill{height:100%;width:0%;background:var(--grad);box-shadow:0 0 18px rgba(95,227,255,0.7),inset 0 1px 0 rgba(255,255,255,0.4);border-radius:3px;position:relative;overflow:hidden;transition:width .4s cubic-bezier(0.16,1,0.3,1)}
+  #monitorOverlay .prog-bar .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent);animation:progressShine 2.5s ease-in-out infinite}
+  #monitorOverlay .mon-stats{padding:0 44px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  #monitorOverlay .mon-stat{padding:14px 18px;background:var(--glass-bg);border:1px solid var(--glass-bd-2);border-radius:12px;position:relative;overflow:hidden}
+  #monitorOverlay .mon-stat::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--frost) 50%,transparent);opacity:0.6}
+  #monitorOverlay .mon-stat .label{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:6px}
+  #monitorOverlay .mon-stat .value{font-size:30px;font-weight:600;letter-spacing:-0.8px;line-height:1}
+  #monitorOverlay .mon-stat.ok .value{color:var(--green)}
+  #monitorOverlay .mon-stat.err .value{color:var(--red)}
+  #monitorOverlay .mon-stat.frost .value{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #monitorOverlay .console-wrap{flex:1;padding:0 44px;min-height:0;display:flex;flex-direction:column}
+  #monitorOverlay .console-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 0 12px}
+  #monitorOverlay .console-head .label{font-family:'Geist',sans-serif;font-size:16px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:14px}
+  #monitorOverlay .console-head .label .nm{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:1.3px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding:5px 12px;border:1px solid var(--glass-bd);border-radius:6px}
+  #monitorOverlay .console-head .hint{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--dim);letter-spacing:0.3px;display:flex;align-items:center;gap:10px}
+  #monitorOverlay .console-head .hint .live{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulseGreen 1.8s ease-out infinite}
+  #monitorOverlay .console{flex:1;background:rgba(6,8,12,0.65);border:1px solid var(--glass-bd-2);border-radius:14px;padding:18px 24px;font-family:'Geist Mono',monospace;font-size:13.5px;line-height:1.85;color:var(--muted);overflow:auto;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,0.03),0 12px 28px rgba(0,0,0,0.25)}
+  #monitorOverlay .console::-webkit-scrollbar{width:10px}
+  #monitorOverlay .console::-webkit-scrollbar-track{background:transparent}
+  #monitorOverlay .console::-webkit-scrollbar-thumb{background:rgba(95,227,255,0.18);border-radius:5px}
+  #monitorOverlay .log-line{display:flex;gap:16px}
+  #monitorOverlay .log-line .t{color:var(--dim);font-size:12px;flex-shrink:0;width:68px}
+  #monitorOverlay .log-line .m{flex:1;white-space:pre-wrap;word-break:break-word}
+  #monitorOverlay .log-line .m.ok{color:var(--green);font-weight:500}
+  #monitorOverlay .log-line .m.erro{color:var(--red);font-weight:500}
+  #monitorOverlay .log-line .m.warn{color:var(--amber)}
+  #monitorOverlay .log-line .m.info{color:var(--text)}
+  #monitorOverlay .btn-row{padding:12px 44px 18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  #monitorOverlay .mbtn{padding:14px 0;border:0;cursor:pointer;font-family:'Geist Mono',monospace;font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:12px;transition:all .2s cubic-bezier(0.16,1,0.3,1);position:relative;overflow:hidden}
+  #monitorOverlay .mbtn.pause{background:linear-gradient(135deg,#f3b85a 0%,#d29922 100%);color:#1a1410;box-shadow:0 12px 32px rgba(243,184,90,0.35),inset 0 1px 0 rgba(255,255,255,0.32)}
+  #monitorOverlay .mbtn.pause:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(243,184,90,0.5)}
+  #monitorOverlay .mbtn.restart{background:rgba(31,111,235,0.18);color:var(--text);border:1px solid rgba(95,227,255,0.32)}
+  #monitorOverlay .mbtn.restart:hover{background:rgba(31,111,235,0.3);border-color:var(--frost);box-shadow:0 0 28px rgba(95,227,255,0.28);transform:translateY(-3px)}
+  #monitorOverlay .mbtn.stop{background:linear-gradient(135deg,#ff6b6b 0%,#d63838 100%);color:#fff;box-shadow:0 12px 32px rgba(255,107,107,0.35),inset 0 1px 0 rgba(255,255,255,0.22)}
+  #monitorOverlay .mbtn.stop:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(255,107,107,0.5)}
+  #monitorOverlay .mbtn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+
+  /* ════════════════════════════════════════════════════════════════
+     OTIMIZAÇÃO PARA RENDER POR SOFTWARE (GPU desligada → sem tela preta)
+     O backdrop-filter (vidro fosco) re-borra a aurora animada a cada frame
+     em dezenas de elementos = trava tudo no software. Aqui a gente:
+       · remove TODO backdrop-filter (cards viram vidro sólido — quase igual)
+       · deixa os painéis mais opacos (compensa a falta de blur)
+       · corta as animações de fundo tiladas (drift/grid) que custam caro
+         e quase não aparecem; a AURORA continua (efeito assinatura)
+     Resultado: leve e fluido, mantendo gradientes, glows, shimmer e pulsos.
+     ════════════════════════════════════════════════════════════════ */
+  :root{
+    --glass-bg:rgba(17,24,38,0.90);
+    --glass-bg-2:rgba(23,32,50,0.88);
+    --glass-bg-3:rgba(11,16,26,0.94);
+  }
+  *, *::before, *::after{
+    backdrop-filter:none !important;
+    -webkit-backdrop-filter:none !important;
+  }
+  /* Fundo (aurora/drift/grid): ESTÁTICO. O glow colorido continua visível,
+     mas sem repintar a tela inteira a cada frame — o maior ganho de fluidez
+     no render por software. Os efeitos pequenos (shimmer/pulso/glow) ficam. */
+  .bg-aurora, .bg-aurora-2, .bg-drift, .bg-grid{ animation:none !important; }
+  /* Spotlight que segue o mouse: custa repaint a cada movimento → desligado */
+  .bg-spotlight{ display:none !important; }
+
+  /* ── 2ª passada de leveza (mantendo o visual) ──
+     · box-shadow PULSANTE (glowBreath dos botões) → glow ESTÁTICO
+       (box-shadow gigante re-rasterizada todo frame é caríssima em software)
+     · SWEEPS de luz que cruzam cards/seções continuamente → desligados
+       (são bem sutis; o card continua com borda/brilho no topo)
+     Resultado: bem mais leve, mantendo gradientes, glows e shimmer dos textos. */
+  .btn-primary{
+    animation:none !important;
+    box-shadow:0 12px 32px rgba(31,111,235,0.42), 0 0 26px rgba(95,227,255,0.22) !important;
+  }
+  .btn-primary::after{ display:none !important; }            /* varredura do botão */
+  .dialog .btn-save{
+    animation:none !important;
+    box-shadow:0 10px 26px rgba(31,111,235,0.40), 0 0 22px rgba(95,227,255,0.20) !important;
+  }
+  /* Sweeps de luz de área grande (translateX contínuo) — desligados */
+  .section::after, .lote-card::after, .console::after, .dialog::after,
+  .thermometer::after,
+  #monitorOverlay .prog-card::after, #monitorOverlay .console::after,
+  #monitorOverlay .status-pill::after{ display:none !important; }
+  /* logomark: glow cônico girando atrás → estático (só aparece no hover mesmo) */
+  .logomark::before{ animation:none !important; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5fe3ff" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#5fe3ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- BACKGROUND STACK -->
+<div class="bg-stack">
+  <div class="bg-aurora"></div>
+  <div class="bg-aurora-2"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-drift"></div>
+</div>
+<div class="bg-spotlight" id="spotlight"></div>
+<div class="scroll-bar" id="scrollBar"></div>
+
+<div class="layer">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="logomark"><img src="logo.png" alt="Alphatasker"></div>
+      <div class="brand-text">
+        <h1>Alphatasker</h1>
+        <div class="role">automação de CMMS · Cliente demo</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="thermometer" id="btnSyncSetores" style="cursor:pointer" data-tip="Setores espelhados do CMMS · clique para sincronizar agora">
+        <span class="icon"></span>
+        <span class="waveform"><span></span><span></span><span></span><span></span><span></span></span>
+        <span class="txt"><b id="setoresCount">…</b> SETORES · LOTE <b id="topbarLote">…</b></span>
+      </div>
+      <button class="btn-login" id="btnLogin" data-tip="Configurar credenciais do CMMS">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Configurar Login
+      </button>
+      <span class="version" id="appVersion">v…</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" data-tab="abrir"><span class="num">01</span>Abrir O.S.</div>
+    <div class="tab" data-tab="fechar"><span class="num">02</span>Fechar O.S.</div>
+  </div>
+
+  <div class="rule"></div>
+
+  <!-- PAGE -->
+  <div class="page">
+
+    <!-- =========================================================== -->
+    <!-- PANE: ABRIR O.S.                                              -->
+    <!-- =========================================================== -->
+    <div class="pane active" id="paneAbrir">
+    <div class="max">
+
+      <!-- HERO -->
+      <div class="hero">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>PROTOCOLO · Abertura em Lote<span class="line"></span></div>
+          <h2>Preparar e despachar <b>O.S. em lote</b> no CMMS.</h2>
+          <p>Preencha a tabela abaixo (linhas novas aparecem sozinhas), revise o lote e dispare. Cada execução gera um <span class="pill">Lote ID</span> rastreável.</p>
+        </div>
+        <div class="lote-card" id="loteCard">
+          <div class="label">LOTE EM PREPARO</div>
+          <div class="id-wrap">
+            <span class="id" id="loteIdMain">L-…</span>
+            <span class="seq" id="loteSeq">#…</span>
+          </div>
+          <div class="status-row" id="loteStatus"><span class="ok-dot"></span>AGUARDANDO LOGIN</div>
+          <div class="meta-mini">
+            <span id="loteCriadoAs">Criado às …</span>
+            <span>autor · demo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats">
+        <div class="stat frost">
+          <svg class="stat-spark" viewBox="0 0 200 40" preserveAspectRatio="none">
+            <path d="M0,30 Q20,28 40,24 T80,18 T120,12 T160,8 T200,4" class="area" stroke="none"/>
+            <path d="M0,30 Q20,28 40,24 T80,18 T120,12 T160,8 T200,4"/>
+          </svg>
+          <div class="label">EM LOTE <span class="badge">LIVE</span></div>
+          <div class="value" id="counter">0</div>
+          <div class="sub">O.S. preenchidas <span class="trend">▲</span></div>
+        </div>
+        <div class="stat">
+          <svg class="stat-spark" viewBox="0 0 200 40" preserveAspectRatio="none" style="opacity:0.25">
+            <path d="M0,20 L40,22 L80,18 L120,24 L160,16 L200,20" stroke="#8b9bb4" stroke-width="1" fill="none"/>
+          </svg>
+          <div class="label">DATA PADRÃO</div>
+          <div class="value" id="statDataPadrao" style="font-family:'Geist Mono',monospace;font-size:28px">—</div>
+          <div class="sub">ontem · ajustável por linha</div>
+        </div>
+        <div class="stat">
+          <div class="label">OFICINA</div>
+          <div class="value" style="font-size:24px;font-weight:600">REFRIGERAÇÃO</div>
+          <div class="sub">fixa nesta operação</div>
+        </div>
+        <div class="stat">
+          <div class="label">RECLAMANTE</div>
+          <div class="value" style="font-size:20px;font-weight:600;line-height:1.25">Solicitante Demo</div>
+          <div class="sub">padrão deste robô</div>
+        </div>
+      </div>
+
+      <!-- SECTION 01 -->
+      <div class="section">
+        <span class="section-edge"></span>
+        <span class="section-edge right"></span>
+        <div class="section-head">
+          <div class="label"><span class="nm">01</span>Padrões da nova O.S.</div>
+          <div class="hint">aplicado a cada linha — editável depois</div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <div class="lbl"><span>DATA</span><span class="req">REQ</span></div>
+            <div class="input-wrap"><input class="mono" id="padraoData" placeholder="dd/mm/aaaa"></div>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>TIPO</span><span class="req">REQ</span></div>
+            <div class="input-wrap"><input id="padraoTipo" autocomplete="off" spellcheck="false"></div>
+          </div>
+          <div class="field">
+            <div class="lbl"><span>CAUSA</span><span class="req">REQ</span></div>
+            <div class="input-wrap"><input id="padraoCausa" autocomplete="off" spellcheck="false"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 02 -->
+      <div class="section">
+        <span class="section-edge"></span>
+        <span class="section-edge right"></span>
+        <div class="section-head">
+          <div class="label"><span class="nm">02</span>Lista de O.S. para abrir</div>
+          <div class="hint">linha nova aparece automática ao preencher</div>
+        </div>
+
+        <div class="table-head">
+          <div>#</div>
+          <div>SETOR</div>
+          <div>OCORRÊNCIA</div>
+          <div>CAUSA</div>
+          <div>TIPO</div>
+          <div>DATA</div>
+          <div></div>
+        </div>
+
+        <div id="abrirRows">
+          <!-- linhas dinâmicas inseridas via JS -->
+        </div>
+      </div>
+
+    </div>
+    </div>
+    <!-- /pane Abrir -->
+
+    <!-- =========================================================== -->
+    <!-- PANE: FECHAR O.S.                                             -->
+    <!-- =========================================================== -->
+    <div class="pane" id="paneFechar">
+    <div class="max">
+
+      <!-- HERO -->
+      <div class="hero">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>PROTOCOLO · Fechamento em Lote<span class="line"></span></div>
+          <h2>Fechar O.S. no <b>intervalo</b> escolhido.</h2>
+          <p>Define o período, confere os técnicos e dispara o lote. Oficina e tipo fixos: <span class="pill">REFRIGERAÇÃO · CORRETIVA NÃO PLANEJADA</span></p>
+        </div>
+        <div class="lote-card" id="loteCardFechar">
+          <div class="label">LOTE DE FECHAMENTO</div>
+          <div class="id-wrap">
+            <span class="id" id="loteIdFechar">L-…</span>
+            <span class="seq" id="loteSeqFechar">#…</span>
+          </div>
+          <div class="status-row" id="fecharStatus"><span class="ok-dot" style="background:#f3b85a"></span>AGUARDANDO BUSCA</div>
+          <div class="meta-mini">
+            <span id="fecharBuscadoAs">Pronto pra buscar</span>
+            <span>filtro · 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats">
+        <div class="stat frost">
+          <svg class="stat-spark" viewBox="0 0 200 40" preserveAspectRatio="none">
+            <path d="M0,32 Q40,30 80,24 T140,16 T200,10" class="area" stroke="none"/>
+            <path d="M0,32 Q40,30 80,24 T140,16 T200,10"/>
+          </svg>
+          <div class="label">ENCONTRADAS <span class="badge">LIVE</span></div>
+          <div class="value" id="fecharTotal">—</div>
+          <div class="sub">total na tabela CMMS</div>
+        </div>
+        <div class="stat">
+          <svg class="stat-spark" viewBox="0 0 200 40" preserveAspectRatio="none" style="opacity:0.35">
+            <path d="M0,20 L40,18 L80,22 L120,16 L160,20 L200,18" stroke="#8b9bb4" stroke-width="1.2" fill="none"/>
+          </svg>
+          <div class="label">DESTE ANO</div>
+          <div class="value" id="fecharAno">—</div>
+          <div class="sub">filtro 2026</div>
+        </div>
+        <div class="stat green">
+          <svg class="stat-spark" viewBox="0 0 200 40" preserveAspectRatio="none">
+            <path d="M0,30 L40,28 L80,22 L120,18 L160,12 L200,8" stroke="#4ad98a" stroke-width="1.5" fill="none" style="filter:drop-shadow(0 0 4px #4ad98a)"/>
+          </svg>
+          <div class="label">PRA FECHAR</div>
+          <div class="value" id="fecharValidas">—</div>
+          <div class="sub">aberta + pendente</div>
+        </div>
+        <div class="stat">
+          <div class="label">TÉCNICOS</div>
+          <div class="value" id="fecharTecCount">0</div>
+          <div class="sub">distribuição balanceada</div>
+        </div>
+      </div>
+
+      <!-- SECTION 01 — PERÍODO -->
+      <div class="section">
+        <span class="section-edge"></span>
+        <span class="section-edge right"></span>
+        <div class="section-head">
+          <div class="label"><span class="nm">01</span>Período da busca</div>
+          <div class="hint">todas as O.S. abertas no intervalo serão fechadas</div>
+        </div>
+        <div class="filtros">
+          <div class="field-big">
+            <div class="lbl"><span>ABERTURA DE</span><span class="req">REQ</span></div>
+            <div class="input-wrap"><input id="inpDataIni" value="01/01/2026" placeholder="dd/mm/aaaa"></div>
+          </div>
+          <div class="field-big">
+            <div class="lbl"><span>ABERTURA ATÉ</span><span class="req">REQ</span></div>
+            <div class="input-wrap"><input id="inpDataFim" placeholder="dd/mm/aaaa"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 02 — TÉCNICOS -->
+      <div class="section">
+        <span class="section-edge"></span>
+        <span class="section-edge right"></span>
+        <div class="section-head">
+          <div class="label"><span class="nm">02</span>Técnicos a distribuir</div>
+          <div class="hint">clique pra ativar/desativar — distribuição aleatória balanceada</div>
+        </div>
+        <div class="tec-grid" id="tecGrid">
+          <!-- chips renderizadas via JS -->
+        </div>
+      </div>
+
+      <!-- SECTION 03 — RESULTADO (mostra depois da busca) -->
+      <div class="section" id="fecharResultado" style="display:none">
+        <span class="section-edge"></span>
+        <span class="section-edge right"></span>
+        <div class="section-head">
+          <div class="label"><span class="nm">03</span>Resultado da busca</div>
+          <div class="hint" id="fecharResHint">—</div>
+        </div>
+        <div class="res-head">
+          <div class="res-num">
+            <div class="big" id="fecharResNum">0</div>
+            <div class="label">O.S.</div>
+          </div>
+          <div class="res-sub" id="fecharResSub">
+            prontas pra fechar<br>de <b id="fecharResTotal">—</b> encontradas no intervalo<br>
+            <span style="color:var(--frost)" id="fecharResDist">distribuídas entre — técnicos</span>
+          </div>
+        </div>
+        <div class="breakdown">
+          <div class="bd"><div class="v" id="bdTotal">—</div><div class="l">TOTAL NA TABELA</div></div>
+          <div class="bd"><div class="v" id="bdAno">—</div><div class="l">DESTE ANO</div></div>
+          <div class="bd"><div class="v green" id="bdValidas">—</div><div class="l">ABERTA / PENDENTE</div></div>
+        </div>
+        <div class="os-list" id="osList">
+          <!-- linhas inseridas via JS -->
+        </div>
+      </div>
+
+    </div>
+    </div>
+    <!-- /pane Fechar -->
+
+  </div>
+
+</div>
+
+<!-- FOOTER FIXED (Abrir) -->
+<div class="footer" id="footerAbrir">
+  <div class="footer-info">
+    <span class="live-dot"></span>
+    <span>Pronto para despachar lote <b id="footerLoteAbrir">L-…</b></span>
+  </div>
+  <button class="btn-primary" id="dispatchBtn">
+    <span class="arrow">▶</span>
+    DESPACHAR LOTE
+    <span class="count" id="btnCount">0</span>
+  </button>
+</div>
+
+<!-- FOOTER FIXED (Fechar) — visível só quando tab=fechar -->
+<div class="footer" id="footerFechar" style="display:none">
+  <div class="footer-info">
+    <span class="live-dot"></span>
+    <span id="footerFecharInfo">Defina o período e clique pra buscar/fechar.</span>
+  </div>
+  <button class="btn-primary" id="fecharBtn">
+    <span class="arrow">▶</span>
+    <span id="fecharBtnTxt">BUSCAR E FECHAR</span>
+  </button>
+</div>
+
+<!-- RODAPÉ — direitos autorais (igual Alphaneo) -->
+<div class="copyright"><span class="sym">©</span> Gabriel Adley · Todos os direitos reservados</div>
+
+<!-- MODAL DE LOGIN -->
+<div class="modal-backdrop" id="loginModal">
+  <div class="dialog" id="loginDialog">
+    <div class="accent-bar"></div>
+    <div class="body">
+      <div class="eyebrow"><span class="dot"></span>CONFIGURAÇÃO · ACESSO AO CMMS<span class="line"></span></div>
+      <h2>Login do <b>CMMS</b>.</h2>
+      <p class="desc">Usuário e senha ficam <strong>salvos com criptografia</strong> nesta máquina <span class="badge-sec">AES-LIKE LOCAL</span>. Você só precisa preencher uma vez.</p>
+      <div class="divider"></div>
+
+      <div class="field">
+        <div class="lbl"><span>USUÁRIO</span><span class="req">REQ</span></div>
+        <div class="input-wrap"><input id="inpUsuario" type="text" autocomplete="off" spellcheck="false" placeholder="seu.usuario"></div>
+      </div>
+
+      <div class="field">
+        <div class="lbl"><span>SENHA</span><span class="req">REQ</span></div>
+        <div class="input-wrap">
+          <input id="inpSenha" type="password" autocomplete="off" spellcheck="false" placeholder="••••••••">
+          <button class="eye" id="btnEye" type="button" data-tip="Mostrar/ocultar">
+            <svg id="iconEyeClosed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            <svg id="iconEyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="feedback" id="loginFeedback"></div>
+    </div>
+    <div class="foot">
+      <button class="btn-cancel" id="btnCancelar">Cancelar</button>
+      <button class="btn-save" id="btnSalvar">
+        <span>✓</span>
+        Salvar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MONITOR OVERLAY (execução em lote) -->
+<div id="monitorOverlay">
+  <div class="accent-bar"></div>
+  <div class="mon-layer">
+    <div class="mon-head">
+      <div class="mon-head-left">
+        <div class="eyebrow"><span class="dot"></span><span id="monEyebrow">PROTOCOLO · Execução em Lote</span></div>
+        <h2>Robô em <b>execução</b>.</h2>
+        <div class="lote">
+          <span>Lote <b id="monLote">L-…</b></span>
+          <span style="color:var(--dim)">·</span>
+          <span id="monIniciado">iniciado às …</span>
+        </div>
+      </div>
+      <div class="mon-head-right">
+        <div class="status-pill exec" id="monStatus">
+          <span class="pulse"></span>
+          <span id="monStatusTxt">EXECUTANDO</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-block">
+      <div class="prog-card">
+        <div class="prog-row">
+          <div class="prog-info">
+            <div class="lbl">PROGRESSO</div>
+            <span class="cur" id="monCur">0</span>
+            <span class="sep">/</span>
+            <span class="total" id="monTotal">0</span>
+          </div>
+          <div class="prog-pct" id="monPct">0%</div>
+        </div>
+        <div class="prog-bar"><div class="fill" id="monFill"></div></div>
+      </div>
+    </div>
+
+    <div class="mon-stats">
+      <div class="mon-stat ok">
+        <div class="label">CONCLUÍDAS</div>
+        <div class="value" id="monOk">0</div>
+      </div>
+      <div class="mon-stat err">
+        <div class="label">ERROS</div>
+        <div class="value" id="monErr">0</div>
+      </div>
+      <div class="mon-stat frost">
+        <div class="label">RESTANTES</div>
+        <div class="value" id="monRest">0</div>
+      </div>
+    </div>
+
+    <div class="console-wrap">
+      <div class="console-head">
+        <div class="label"><span class="nm">·</span>Console de execução</div>
+        <div class="hint"><span class="live"></span><span id="monClock">TEMPO REAL</span></div>
+      </div>
+      <div class="console" id="monConsole"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="mbtn pause" id="monBtnPausar">⏸ PAUSAR</button>
+      <button class="mbtn restart" id="monBtnReiniciar">↻ REINICIAR</button>
+      <button class="mbtn stop" id="monBtnParar">⏹ PARAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Ponte de demonstração do Alphatasker: faz o papel do Python (pywebview) e
+   simula o robô (abertura e fechamento de O.S. em lote no CMMS).
+   Todos os dados são fictícios. Nada sai do navegador. */
+(function () {
+  'use strict';
+  var pad = function (n, w) { return String(n).padStart(w || 2, '0'); };
+
+  // ───────── catálogos fictícios ─────────
+  function gerarSetores() {
+    var L = [], i, j, b;
+    var blocos = 'ABCDEF'.split('');
+    blocos.forEach(function (b) {
+      for (var f = 1; f <= 4; f++) for (var s = 1; s <= 8; s++) L.push('Bloco ' + b + ' · Sala ' + f + '0' + s);
+    });
+    for (i = 1; i <= 20; i++) L.push('UTI Adulto · Leito ' + pad(i));
+    for (i = 1; i <= 10; i++) L.push('UTI Pediátrica · Leito ' + pad(i));
+    for (i = 1; i <= 12; i++) L.push('UTI Neonatal · Leito ' + pad(i));
+    for (var a = 2; a <= 5; a++) for (j = 1; j <= 12; j++) L.push('Enfermaria ' + a + 'º andar · Quarto ' + a + pad(j));
+    for (i = 1; i <= 48; i++) L.push('Ambulatório · Consultório ' + pad(i));
+    for (i = 1; i <= 10; i++) L.push('Centro Cirúrgico · Sala ' + pad(i));
+    for (i = 1; i <= 6; i++) { L.push('Laboratório de Análises · Sala ' + pad(i)); L.push('Laboratório de Pesquisa · Sala ' + pad(i)); }
+    L.push('Centro Administrativo · Térreo');
+    for (i = 1; i <= 5; i++) L.push('Centro Administrativo · ' + i + 'º andar');
+    for (i = 1; i <= 16; i++) L.push('Sala de Reunião ' + pad(i));
+    for (i = 1; i <= 4; i++) L.push('Casa de Máquinas · Chiller ' + pad(i));
+    for (i = 1; i <= 3; i++) L.push('Casa de Máquinas · Torre de Resfriamento ' + pad(i));
+    L.push('Casa de Máquinas · Bombas de Água Gelada');
+    for (i = 1; i <= 5; i++) for (j = 1; j <= 4; j++) L.push('Fan Coil · Pavimento ' + i + ' · FC-' + i + pad(j));
+    L.push('Recepção Térreo'); L.push('Recepção 1º andar');
+    blocos.forEach(function (b) { L.push('Recepção · Bloco ' + b); });
+    for (i = 1; i <= 5; i++) L.push('Copa · ' + i + 'º andar');
+    blocos.forEach(function (b) { ['Térreo', '1º andar', '2º andar'].forEach(function (p) { L.push('Circulação · Bloco ' + b + ' · ' + p); }); });
+    for (i = 1; i <= 10; i++) L.push('Sala Técnica · Rack ' + pad(i));
+    L.push('Data Center · Sala Fria'); L.push('Data Center · Nobreak');
+    for (i = 1; i <= 16; i++) L.push('Hemodiálise · Box ' + pad(i));
+    for (i = 1; i <= 12; i++) L.push('Quimioterapia · Poltrona ' + pad(i));
+    for (i = 1; i <= 15; i++) L.push('Pronto Atendimento · Box ' + pad(i));
+    for (i = 1; i <= 3; i++) L.push('Imagem · Raio-X ' + pad(i));
+    L.push('Imagem · Tomografia'); L.push('Imagem · Ressonância'); L.push('Imagem · Ultrassom');
+    for (i = 1; i <= 3; i++) L.push('Farmácia Satélite ' + pad(i));
+    ['Almoxarifado Central', 'Auditório Principal', 'Refeitório', 'Cozinha Industrial', 'Lavanderia',
+      'Farmácia Central', 'Arquivo Geral', 'Guarita Norte', 'Guarita Sul', 'Vestiário Masculino',
+      'Vestiário Feminino', 'Biblioteca', 'Capela', 'Oficina de Manutenção', 'Central de Esterilização',
+      'Banco de Sangue', 'Brinquedoteca', 'Sala de Treinamento', 'Ouvidoria', 'Tesouraria'
+    ].forEach(function (n) { L.push(n); });
+    L.sort(function (x, y) { return x.toLowerCase().localeCompare(y.toLowerCase(), 'pt-BR'); });
+    return L.map(function (nome, k) { return { nome: nome, codigo: String(210001 + k * 3) }; });
+  }
+  var SETORES = gerarSetores();
+  var COD = {}; SETORES.forEach(function (s) { COD[s.nome] = s.codigo; });
+
+  var OCORRENCIAS = [
+    'AR-CONDICIONADO NÃO GELA', 'AR-CONDICIONADO NÃO LIGA', 'AR-CONDICIONADO PINGANDO',
+    'RUÍDO ANORMAL NA EVAPORADORA', 'RUÍDO ANORMAL NA CONDENSADORA', 'CONTROLE REMOTO SEM RESPOSTA',
+    'DRENO OBSTRUÍDO', 'FILTRO SATURADO / LIMPEZA', 'HIGIENIZAÇÃO DE SPLIT',
+    'TEMPERATURA ACIMA DO SETPOINT', 'TEMPERATURA ABAIXO DO SETPOINT', 'UMIDADE ELEVADA NO AMBIENTE',
+    'FAN COIL COM VAZAMENTO DE ÁGUA', 'FAN COIL SEM VENTILAÇÃO', 'CHILLER EM ALARME',
+    'CHILLER COM BAIXA PRESSÃO', 'TORRE DE RESFRIAMENTO · NÍVEL BAIXO', 'BOMBA DE ÁGUA GELADA COM VAZAMENTO',
+    'EXAUSTOR PARADO', 'INSUFLAMENTO FRACO', 'CORTINA DE AR INOPERANTE', 'CÂMARA FRIA FORA DA FAIXA',
+    'GELADEIRA / FREEZER SEM REFRIGERAR', 'BEBEDOURO SEM GELAR', 'MÁQUINA DE GELO PARADA',
+    'VAZAMENTO DE FLUIDO REFRIGERANTE', 'RECARGA DE FLUIDO R-410A', 'RECARGA DE FLUIDO R-22',
+    'RECARGA DE FLUIDO R-32', 'TERMOSTATO DESREGULADO', 'SENSOR DE TEMPERATURA COM FALHA',
+    'DUTO DE AR DANIFICADO', 'GRELHA / DIFUSOR SOLTO', 'ODOR NO AR INSUFLADO',
+    'INSTALAÇÃO DE NOVO EQUIPAMENTO', 'REMANEJAMENTO DE EQUIPAMENTO', 'INSPEÇÃO DE ROTINA',
+    'PREVENTIVA MENSAL DE CLIMATIZAÇÃO', 'LAUDO / PMOC', 'VERIFICAR FUNCIONAMENTO',
+  ].sort(function (x, y) { return x.localeCompare(y, 'pt-BR'); });
+  var CAUSAS = [
+    'ATENDIMENTO TÉCNICO', 'CAUSA INDETERMINADA', 'COMPONENTE DANIFICADO', 'CONFIGURAÇÃO INCORRETA',
+    'DESGASTE NATURAL', 'DESREGULAGEM', 'FALHA ELÉTRICA', 'FALTA DE MANUTENÇÃO', 'INSPEÇÃO',
+    'INSTALAÇÃO', 'MAU USO', 'MELHORIA', 'OBSTRUÇÃO', 'OSCILAÇÃO DE ENERGIA', 'ROTINA PROGRAMADA',
+    'SOLICITAÇÃO DO USUÁRIO', 'SUJEIRA ACUMULADA', 'VAZAMENTO',
+  ];
+  var TIPOS = ['CORRETIVA NAO PLANEJADA', 'CORRETIVA PLANEJADA', 'INSPEÇÃO', 'MELHORIA', 'PREDITIVA', 'PREVENTIVA'];
+  // regra de horário: cada data começa 08:00 e soma o intervalo do TIPO
+  var INTERVALO = { 'CORRETIVA NAO PLANEJADA': 25, 'CORRETIVA PLANEJADA': 120, 'PREVENTIVA': 60 };
+  var INTERVALO_PADRAO = 25;
+  var TECNICOS = [
+    ['TÉCNICO DEMO A', '100231'], ['TÉCNICO DEMO B', '100244'], ['TÉCNICO DEMO C', '100258'],
+    ['TÉCNICO DEMO D', '100267'], ['TÉCNICO DEMO E', '100273'], ['TÉCNICO DEMO F', '100289'],
+  ].map(function (t) { return { nome: t[0], matricula: t[1] }; });
+  var RECLAMANTE = 'SOLICITANTE DEMO';
+
+  // ───────── datas ─────────
+  function fmt(d) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function parseData(s) {
+    var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s || '').trim());
+    return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+  }
+  function addMin(h, min) {
+    var p = h.split(':'), t = (+p[0]) * 60 + (+p[1]) + min;
+    return pad(Math.floor(t / 60) % 24) + ':' + pad(t % 60);
+  }
+  function loteId() {
+    var n = new Date(), seq = (n.getHours() * 60 + n.getMinutes()) % 1000;
+    return 'L-' + n.getFullYear() + '.' + pad(n.getMonth() + 1) + '.' + pad(n.getDate()) + '.' + pad(seq, 3);
+  }
+
+  // ───────── motor da simulação ─────────
+  var fila = [], passos = [], ip = 0, timer = null, rodando = false, pausado = false, avisouPausa = false;
+  var ritmo = 1, modo = null, ultimoJob = null, atual = 0, totalAtual = 0, falhas = [];
+  var esperando = [], ouvintes = [];
+  function poe(ev) {
+    fila.push(ev);
+    if (ev.tipo === 'monitor_finalizado') {
+      var w = esperando; esperando = [];
+      setTimeout(function () { w.forEach(function (f) { f(ev.estado); }); }, 50);
+    }
+    ouvintes.forEach(function (f) { try { f(ev); } catch (e) {} });
+  }
+  function L(msg, tag, ms) { return { f: function () { poe({ tipo: 'monitor_log', msg: msg, tag: tag || 'info' }); }, ms: ms == null ? 200 : ms }; }
+  function P(a, t, ms) { return { f: function () { atual = a; poe({ tipo: 'monitor_progress', atual: a, total: t }); }, ms: ms || 0 }; }
+  function F(estado) { return { f: function () { poe({ tipo: 'monitor_finalizado', estado: estado }); rodando = false; }, ms: 0 }; }
+  function X(fn, ms) { return { f: fn, ms: ms || 0 }; }
+  function idx(i) { return X(function () { atual = i - 1; }); }
+
+  function tick() {
+    timer = null;
+    if (!rodando) return;
+    if (pausado) {
+      if (!avisouPausa) { avisouPausa = true; poe({ tipo: 'monitor_log', msg: 'Pausado em [' + Math.min(atual + 1, totalAtual || 1) + '/' + (totalAtual || '?') + ']. Aguardando...', tag: 'warn' }); }
+      timer = setTimeout(tick, 200);
+      return;
+    }
+    if (avisouPausa) { avisouPausa = false; poe({ tipo: 'monitor_log', msg: 'Continuando...', tag: 'info' }); }
+    if (ip >= passos.length) { rodando = false; return; }
+    var p = passos[ip++];
+    p.f();
+    timer = setTimeout(tick, p.ms / ritmo);
+  }
+  function parar() { clearTimeout(timer); timer = null; rodando = false; }
+  function disparar(job, atraso) {
+    parar();
+    ultimoJob = job; modo = job.modo; pausado = false; avisouPausa = false; atual = 0;
+    passos = job.modo === 'abrir' ? roteiroAbrir(job.dados) : roteiroFechar(job.params);
+    ip = 0; rodando = true;
+    timer = setTimeout(tick, (atraso || 300) / ritmo);
+  }
+
+  function login(primeira) {
+    return [
+      L('Iniciando navegador...', 'info', 450),
+      L('  Ordem de tentativa: Edge -> Chrome -> Chrome bundled', 'info', 250),
+      L('Navegador iniciado (visível, Edge).', 'info', 450),
+      L('Acessando o CMMS...', 'info', 450),
+      L('Aguardando tela de login...', 'info', 350),
+      L('Preenchendo credenciais...', 'info', 300),
+      L('Clicando em Acessar...', 'info', 250),
+      L('Aguardando login completar...', 'info', 650),
+      L('Login OK!', 'info', 150),
+      L('Login OK.', 'ok', 350),
+      L('  Setores sincronizados com o CMMS: ' + SETORES.length, 'ok', 450),
+    ];
+  }
+
+  // linhas da tela -> dados do robô (validação + hora por data/tipo, igual ao Python)
+  function preparar(linhas) {
+    var erros = [], validas = [];
+    (linhas || []).forEach(function (d, k) {
+      var i = k + 1, setor = (d.setor || '').trim(), oc = (d.ocorrencia || '').trim(), causa = (d.causa || '').trim();
+      if (!setor && !oc) return;
+      if (!setor) return erros.push('Linha ' + i + ': setor vazio');
+      if (!COD[setor]) return erros.push("Linha " + i + ": setor '" + setor + "' nao reconhecido");
+      if (!oc) return erros.push('Linha ' + i + ': escolha uma ocorrencia');
+      if (!causa) return erros.push('Linha ' + i + ': escolha uma causa');
+      validas.push({ setor: setor, ocorrencia: oc, causa: causa, tipo: (d.tipo || TIPOS[0]).trim(), data: (d.data || '').trim() });
+    });
+    if (erros.length) return { erros: erros };
+    var horas = {};
+    return {
+      dados: validas.map(function (d) {
+        var h = horas[d.data] || '08:00';
+        horas[d.data] = addMin(h, INTERVALO[d.tipo] || INTERVALO_PADRAO);
+        return { setor_codigo: COD[d.setor], setor_nome: d.setor, ocorrencia: d.ocorrencia, causa: d.causa,
+          tipo: d.tipo, data: d.data, hora: h, reclamante: RECLAMANTE, oficina_cod: 'REF' };
+      }),
+    };
+  }
+
+  function roteiroAbrir(dados) {
+    var total = dados.length, s = [], erros = [];
+    totalAtual = total;
+    s.push(L('Abrindo navegador e logando no CMMS...', 'info', 400));
+    s = s.concat(login());
+    s.push(P(0, total, 150));
+    dados.forEach(function (d, k) {
+      var i = k + 1;
+      s.push(idx(i));
+      s.push(L('[' + i + '/' + total + '] ' + d.setor_nome + ' — ' + d.data + ' ' + d.hora + ' — ' + d.tipo, 'info', 280));
+      s.push(P(i - 1, total));
+      if (i === 1) {
+        s.push(L('Aguardando menu lateral carregar...', 'info', 280));
+        s.push(L("Abrindo menu 'Ordens de Servico'...", 'info', 250));
+        s.push(L('Aguardando submenu abrir...', 'info', 220));
+        s.push(L("Clicando em 'Ordem de Servico Rapida'...", 'info', 250));
+        s.push(L('Aguardando modal/iframe carregar...', 'info', 380));
+        s.push(L('Modal de Ordem de Servico Rapida aberto!', 'info', 250));
+      } else {
+        s.push(L('  Reusando modal OS Rapida ja aberto', 'info', 200));
+      }
+      s.push(L('1) Setor: ' + d.setor_codigo + ' (' + d.setor_nome + ')', 'info', 200));
+      if (i === 4 && total >= 6) {
+        var novo = String(+d.setor_codigo + 900000);
+        s.push(L("    ⚠ CMMS recusou o setor '" + d.setor_codigo + "' (apagou o campo). Relendo a lista de setores...", 'warn', 420));
+        s.push(L('    -> codigo atual no CMMS: ' + novo, 'info', 300));
+      }
+      s.push(L('2) Oficina: ' + d.oficina_cod, 'info', 150));
+      s.push(L('3) Abertura: ' + d.data + ' ' + d.hora, 'info', 150));
+      s.push(L('4) Tipo: ' + d.tipo, 'info', 150));
+      s.push(L('5) Ocorrencia: ' + d.ocorrencia, 'info', 150));
+      s.push(L('6) Causa: ' + d.causa, 'info', 150));
+      s.push(L('7) Reclamante: ' + d.reclamante, 'info', 150));
+      s.push(L("8) Clicando em 'Deixar OS Aberta'...", 'info', 260));
+      s.push(L('Aguardando processamento da OS...', 'info', 480));
+      if (falhas.indexOf(i) >= 0) {
+        var msg = 'timeout aguardando confirmacao do CMMS (15s)';
+        erros.push('OS ' + i + ' (' + d.setor_nome + '): ' + msg);
+        s.push(L('  ✗ ERRO: ' + msg, 'erro', 300));
+        s.push(L('  Popup impressao nao apareceu em 5s (talvez ja fechou sozinho).', 'info', 350));
+      } else {
+        s.push(L('OS aberta com sucesso!', 'info', 150));
+        s.push(L('  ✓ OS ' + i + '/' + total + ' aberta', 'ok', 0));
+        s.push(P(i, total, 120));
+        s.push(L('  Popup impressao fechado (X).', 'info', 380));
+      }
+    });
+    s.push(X(function () {}, 200));
+    if (!erros.length) {
+      s.push(L('CONCLUIDO. ' + total + ' OS abertas com sucesso.', 'ok', 0));
+      s.push(F('concluido'));
+    } else {
+      s.push(L('CONCLUIDO COM ERROS. Abertas: ' + (total - erros.length) + '/' + total + ', Erros: ' + erros.length + '.', 'warn', 0));
+      erros.forEach(function (e) { s.push(L('  - ' + e, 'erro', 0)); });
+      s.push(F('erros'));
+    }
+    return s;
+  }
+
+  // lista fictícia de O.S. encontradas no intervalo
+  function gerarOS(ini, fim) {
+    var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    if (fim > hoje) fim = hoje;
+    if (ini > fim) ini = new Date(fim);
+    var n = 14, span = Math.max(0, Math.round((fim - ini) / 864e5)), lista = [];
+    var sits = ['A', 'P', 'A', 'F', 'A', 'P', 'A', 'A', 'F', 'P', 'A', 'A', 'F', 'A'];
+    var nomes = SETORES.map(function (s) { return s.nome; });
+    for (var k = 0; k < n; k++) {
+      var d = new Date(ini); d.setDate(d.getDate() + Math.round(span * (k + 0.5) / n));
+      lista.push({ numero: String(514208 + k * 37 + (k % 3) * 5), situacao: sits[k], data_abertura: fmt(d),
+        setor: nomes[(k * 47 + 13) % nomes.length] });
+    }
+    return lista;
+  }
+
+  function roteiroFechar(p) {
+    var ini = parseData(p.data_ini), fim = parseData(p.data_fim), s = [];
+    var lista = gerarOS(ini, fim), ano = String(new Date().getFullYear());
+    var doAno = lista.filter(function (o) { return o.data_abertura.slice(-4) === ano; });
+    var validas = doAno.filter(function (o) { return o.situacao === 'A' || o.situacao === 'P'; });
+    var total = validas.length;
+    var deck = (p.tecnicos || []).map(function (t) { return t.nome || t; });
+    if (!deck.length) deck = TECNICOS.map(function (t) { return t.nome; });
+    deck = deck.slice().sort(function () { return Math.random() - 0.5; });
+    var relogio = {};
+    totalAtual = total;
+    s.push(L('=== Iniciando: ' + p.data_ini + ' → ' + p.data_fim + ' ===', 'info', 350));
+    s = s.concat(login());
+    s.push(L('Aguardando menu lateral carregar...', 'info', 280));
+    s.push(L("Abrindo menu lateral 'Ordens de Servico'...", 'info', 250));
+    s.push(L("Clicando em 'Ordens de Servico' (1o item do submenu)...", 'info', 280));
+    s.push(L('Aguardando tela de filtros carregar...', 'info', 350));
+    s.push(L('Tela de filtros de O.S. aberta!', 'info', 250));
+    s.push(L('Preenchendo filtros de busca...', 'info', 250));
+    s.push(L("  Abertura de = '" + p.data_ini + "'  ->  ok=True", 'info', 160));
+    s.push(L("  Abertura ate = '" + p.data_fim + "'  ->  ok=True", 'info', 160));
+    s.push(L("  Oficina = 'REFRIGERACAO'  ->  ok=True", 'info', 160));
+    s.push(L("  Tipo = 'CORRETIVA NAO PLANEJADA'  ->  ok=True", 'info', 160));
+    s.push(L("Clicando 'Procurar'...", 'info', 300));
+    s.push(L('Lista carregada (esperando renderizar).', 'info', 450));
+    s.push(L('Lendo lista de O.S....', 'info', 350));
+    s.push(L('  Parseadas ' + lista.length + ' O.S. com numero.', 'info', 250));
+    s.push(X(function () { poe({ tipo: 'fechar_breakdown', total: lista.length, ano: doAno.length, validas: validas.length }); }));
+    s.push(L('', 'info', 0));
+    s.push(L('=== ' + lista.length + ' O.S. na tabela ===', 'info', 0));
+    s.push(L('  - Deste ano (' + ano + '): ' + doAno.length, 'info', 0));
+    s.push(L('  - Aberta/Pendente:        ' + validas.length, 'info', 0));
+    s.push(L('', 'info', 250));
+    if (!total) {
+      s.push(L('Nenhuma O.S. valida pra fechar nesse intervalo.', 'warn', 0));
+      s.push(F('concluido'));
+      return s;
+    }
+    s.push(X(function () { poe({ tipo: 'fechar_oslist', lista: validas }); }));
+    s.push(L('=== O.S. que serao fechadas ===', 'info', 60));
+    validas.forEach(function (o, k) {
+      s.push(L(String(k + 1).padStart(3, ' ') + '. ' + o.numero + '  [' + o.situacao + ']  abertura: ' + o.data_abertura + '  ' + o.setor.slice(0, 40), 'info', 60));
+    });
+    s.push(L('  Processando todas as ' + total + ' O.S. (sem confirmação)', 'info', 300));
+    s.push(P(0, total));
+    s.push(L('', 'info', 0));
+    s.push(L('=== INICIANDO FECHAMENTO (' + total + ' O.S.) ===', 'info', 350));
+    validas.forEach(function (o, k) {
+      var i = k + 1, tec = deck[k % deck.length], dataMo = o.data_abertura, horaMo = null, tecUsado = tec, ht;
+      s.push(idx(i));
+      s.push(L('', 'info', 0));
+      s.push(L('--- [' + i + '/' + total + '] OS ' + o.numero + '  [' + o.situacao + ']  (' + o.data_abertura + ')', 'info', 220));
+      s.push(L('    Tecnico: ' + tec, 'info', 200));
+      s.push(L('  Abrindo OS ' + o.numero + '...', 'info', 300));
+      s.push(L('    Tela da OS aberta!', 'info', 230));
+      if (o.situacao === 'P') {
+        horaMo = '09:' + pad(10 + (k * 7) % 45);
+        s.push(L('    Pendencia AMARELA detectada -> fechando primeiro...', 'info', 250));
+        s.push(L('  Fechando pendencia amarela...', 'info', 280));
+        s.push(L('    Pendencia fechada: ok=True', 'ok', 220));
+        s.push(L('    FECHADA EM detectada: ' + dataMo + ' ' + horaMo, 'info', 200));
+      } else {
+        s.push(L('    Sem FECHADA EM -> usando data abertura O.S.: ' + dataMo, 'info', 200));
+      }
+      if (i % 5 === 3) {
+        ht = horaMo ? addMin(horaMo, 25) : '08:25';
+        s.push(L('    ⚡ MO já existe -> pulando criação, indo direto ao Encerramento', 'ok', 250));
+        s.push(L('    Encerramento: ' + dataMo + ' ' + ht + ' [' + (horaMo ? 'hora_mo(' + horaMo + ')+25min' : 'fallback 08:25') + ']', 'info', 220));
+        tecUsado = '(MO existente)';
+      } else {
+        var hi = horaMo || relogio[tec] || '08:00';
+        ht = addMin(hi, 25);
+        s.push(L('    Sem MO existente -> criando nova MO', 'info', 200));
+        s.push(L("  Clicando 'Mão de Obra'...", 'info', 220));
+        s.push(L("    ✓ 'Mão de Obra' clicado (texto)", 'info', 200));
+        s.push(L('    Preenchendo MO: tec=' + tec + ', data=' + dataMo + ', hora=' + (horaMo || '(auto)'), 'info', 260));
+        s.push(L('    MO preenchida: inicio=' + hi + ' -> termino=' + ht, 'info', 220));
+        if (i % 4 === 2) {
+          s.push(L('    Salvando MO com ' + tec + '...', 'info', 320));
+          hi = addMin(hi, 25); ht = addMin(hi, 25);
+          s.push(L('    ⚠ conflito de horario (' + tec + ') -> ' + hi, 'warn', 300));
+        }
+        relogio[tec] = ht;
+        s.push(L('    Salvando MO com ' + tec + '...', 'info', 320));
+        s.push(L('    ✓ MO salva com ' + tec, 'ok', 250));
+      }
+      s.push(L('    Preenchendo Encerramento: ' + dataMo + ' ' + ht, 'info', 260));
+      s.push(L('  Popup impressao fechado (X).', 'info', 200));
+      s.push(L('', 'info', 0));
+      s.push(L('    ✓ OS ' + o.numero + ' fechada (tec: ' + tecUsado + ')', 'ok', 0));
+      s.push(P(i, total, 120));
+      s.push(L('  Voltando pra lista...', 'info', 260));
+    });
+    s.push(L('', 'info', 0));
+    s.push(L('=== RESUMO: ' + total + '/' + total + ' fechadas, 0 erros ===', 'ok', 0));
+    s.push(F('concluido'));
+    return s;
+  }
+
+  // ───────── API falsa (mesmos formatos do api.py) ─────────
+  var ok = function (v) { return Promise.resolve(v === undefined ? { ok: true } : v); };
+  var sync = { ate: 0 };
+  var api = {
+    info: function () { return ok({ ok: true, versao: '0.3.1', lote_id: loteId(), setores_count: SETORES.length }); },
+    carregar_credenciais: function () { return ok({ ok: true, usuario: 'usuario.demo', senha: 'demo1234', configurado: true }); },
+    salvar_credenciais: function (u, s) { return ok(u && s ? { ok: true } : { ok: false, error: 'Usuario e senha sao obrigatorios.' }); },
+    listar_setores: function () { return ok({ ok: true, setores: SETORES }); },
+    listar_ocorrencias: function () { return ok({ ok: true, ocorrencias: OCORRENCIAS }); },
+    listar_causas: function () { return ok({ ok: true, causas: CAUSAS }); },
+    listar_tipos: function () { return ok({ ok: true, tipos: TIPOS }); },
+    listar_tecnicos: function () { return ok({ ok: true, tecnicos: TECNICOS }); },
+    defaults: function () {
+      var h = new Date(), o = new Date(); o.setDate(o.getDate() - 1);
+      return ok({ ok: true, data: fmt(o), hoje: fmt(h), ano_ini: '01/01/' + h.getFullYear(),
+        tipo: TIPOS[0], causa: 'ATENDIMENTO TÉCNICO', oficina: 'REFRIGERAÇÃO', reclamante: RECLAMANTE,
+        tipo_fechamento: TIPOS[0], oficina_fechamento: 'REFRIGERACAO' });
+    },
+    sincronizar_setores: function () {
+      if (rodando) return ok({ ok: false, error: 'O robô já está rodando — a lista atualiza sozinha nele.' });
+      sync.ate = Date.now() + 2600 / ritmo; return ok({ ok: true });
+    },
+    setores_status: function () { return ok({ ok: true, rodando: Date.now() < sync.ate, setores_count: SETORES.length, fonte: 'cmms' }); },
+    abrir_lote_iniciar: function (linhas) {
+      if (rodando) return ok({ ok: false, error: 'Já existe um lote em execução.' });
+      var r = preparar(linhas);
+      if (r.erros) return ok({ ok: false, erros: r.erros });
+      if (!r.dados.length) return ok({ ok: false, error: 'Nenhuma O.S. preenchida.' });
+      fila = [];
+      disparar({ modo: 'abrir', dados: r.dados });
+      return ok({ ok: true, total: r.dados.length, modo: 'abrir' });
+    },
+    fechar_lote_iniciar: function (p) {
+      if (rodando) return ok({ ok: false, error: 'Já existe um lote em execução.' });
+      p = p || {};
+      var di = (p.data_ini || '').trim(), df = (p.data_fim || '').trim();
+      if (!parseData(di)) return ok({ ok: false, error: "Data DE inválida: '" + di + "' (use DD/MM/AAAA)." });
+      if (!parseData(df)) return ok({ ok: false, error: "Data ATÉ inválida: '" + df + "' (use DD/MM/AAAA)." });
+      if (!(p.tecnicos || []).length) return ok({ ok: false, error: 'Escolha pelo menos 1 técnico.' });
+      fila = [];
+      disparar({ modo: 'fechar', params: { data_ini: di, data_fim: df, tecnicos: p.tecnicos } });
+      return ok({ ok: true, modo: 'fechar' });
+    },
+    monitor_drain: function () { var e = fila; fila = []; return ok({ ok: true, eventos: e }); },
+    monitor_pausar: function () {
+      pausado = !pausado;
+      poe(pausado ? { tipo: 'monitor_log', msg: '⏸ Pausa solicitada (efetiva na próxima etapa).', tag: 'warn' }
+                  : { tipo: 'monitor_log', msg: '▶ Retomando...', tag: 'info' });
+      return ok({ ok: true, pausado: pausado });
+    },
+    monitor_parar: function () {
+      parar(); pausado = false; avisouPausa = false;
+      setTimeout(function () {
+        poe({ tipo: 'monitor_log', msg: '⏹ Robô parado pelo usuário.', tag: 'warn' });
+        poe({ tipo: 'monitor_finalizado', estado: 'parado' });
+      }, 350 / ritmo);
+      return ok({ ok: true });
+    },
+    monitor_reiniciar: function () {
+      parar();
+      if (!ultimoJob) { poe({ tipo: 'monitor_finalizado', estado: 'parado' }); return ok({ ok: false, error: 'Nada pra reiniciar.' }); }
+      fila = [];
+      poe({ tipo: 'monitor_log', msg: '↻ Reiniciando o lote do começo...', tag: 'info' });
+      disparar(ultimoJob, 600);
+      return ok({ ok: true });
+    },
+    js_error: function () { return ok(); },
+  };
+  window.pywebview = {
+    api: new Proxy(api, { get: function (o, k) { return k in o ? o[k] : function () { return ok(); }; } }),
+  };
+
+  // Itens do autocomplete selecionam no "mousedown". Um .click() sintético
+  // (tour automático) não gera mousedown -> repassa.
+  document.addEventListener('click', function (e) {
+    if (e.isTrusted) return;
+    var it = e.target && e.target.closest && e.target.closest('.ac-item');
+    if (it) it.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+  }, true);
+
+  // ───────── helpers para o tour do portfólio ─────────
+  var EXEMPLO = [
+    ['UTI Adulto · Leito 04', 'AR-CONDICIONADO NÃO GELA'],
+    ['Bloco B · Sala 203', 'DRENO OBSTRUÍDO', 'OBSTRUÇÃO'],
+    ['Recepção Térreo', 'TEMPERATURA ACIMA DO SETPOINT'],
+    ['Centro Administrativo · 2º andar', 'RUÍDO ANORMAL NA EVAPORADORA', 'DESGASTE NATURAL'],
+    ['Centro Cirúrgico · Sala 03', 'UMIDADE ELEVADA NO AMBIENTE', 'DESREGULAGEM'],
+    ['Casa de Máquinas · Chiller 02', 'CHILLER EM ALARME', 'FALHA ELÉTRICA', 'CORRETIVA PLANEJADA'],
+    ['Ambulatório · Consultório 12', 'HIGIENIZAÇÃO DE SPLIT', 'ROTINA PROGRAMADA', 'PREVENTIVA'],
+    ['Data Center · Sala Fria', 'SENSOR DE TEMPERATURA COM FALHA', 'COMPONENTE DANIFICADO'],
+    ['Enfermaria 3º andar · Quarto 307', 'AR-CONDICIONADO PINGANDO', 'SUJEIRA ACUMULADA'],
+    ['Refeitório', 'EXAUSTOR PARADO'],
+    ['Pronto Atendimento · Box 06', 'CONTROLE REMOTO SEM RESPOSTA', 'MAU USO'],
+    ['Imagem · Tomografia', 'TEMPERATURA ACIMA DO SETPOINT', 'FALHA ELÉTRICA', 'CORRETIVA PLANEJADA'],
+  ];
+  EXEMPLO.forEach(function (r) { if (!COD[r[0]]) console.warn('demo: setor de exemplo ausente', r[0]); });
+  function linha(n) { return (typeof state !== 'undefined') ? state.rowsAbrir[n || 0] : null; }
+  function aba(nome) {
+    var t = document.querySelector('.tab[data-tab="' + (nome || 'abrir') + '"]');
+    if (t) t.click();
+  }
+  function fecharDropdown() { try { if (typeof fecharAc === 'function') fecharAc(); } catch (e) {} }
+  function setar(input, v) { input.value = v; input.dispatchEvent(new Event('input')); }
+
+  window.demo = {
+    ritmo: function (r) { if (r) ritmo = Math.max(0.1, +r); return ritmo; },
+    setores: function () { return SETORES.length; },
+    aba: aba,
+    // preenche n linhas (padrão 8) com dados fictícios, pela própria tela
+    preencher: function (n) {
+      n = Math.min(n || 8, EXEMPLO.length);
+      aba('abrir');
+      var feitos = 0;
+      for (var k = 0; k < state.rowsAbrir.length && feitos < n; k++) {
+        var r = state.rowsAbrir[k];
+        if (r.inputSetor.value.trim()) continue;
+        var ex = EXEMPLO[feitos++];
+        if (ex[2]) { r.inputCausa.value = ex[2]; r.dirtyCausa = true; }
+        if (ex[3]) { r.inputTipo.value = ex[3]; r.dirtyTipo = true; }
+        setar(r.inputSetor, ex[0]);
+        setar(r.inputOcor, ex[1]);   // dispara a linha nova automática
+      }
+      fecharDropdown();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      return feitos;
+    },
+    limpar: function () {
+      aba('abrir');
+      document.getElementById('abrirRows').innerHTML = '';
+      state.rowsAbrir = [];
+      adicionarLinha();
+      fecharDropdown();
+    },
+    // digita no SETOR da linha n, letra por letra (mostra o autocomplete filtrando)
+    digitarSetor: function (texto, n, msPorTecla) {
+      var r = linha(n || 0); if (!r) return Promise.resolve(false);
+      var inp = r.inputSetor, i = 0, ms = msPorTecla || 90;
+      var b = inp.getBoundingClientRect();
+      if (b.top < 80 || b.bottom > innerHeight - 120) inp.scrollIntoView({ block: 'center', behavior: 'instant' });
+      inp.focus(); inp.value = '';
+      return new Promise(function (res) {
+        (function prox() {
+          if (i >= texto.length) { res(true); return; }
+          setar(inp, texto.slice(0, ++i));
+          setTimeout(prox, ms / ritmo);
+        })();
+      });
+    },
+    // escolhe o item i do dropdown aberto (padrão: o 1º)
+    escolher: function (i) {
+      var it = document.querySelectorAll('.ac-pop.open .ac-item')[i || 0];
+      if (!it) return null;
+      var txt = it.textContent;
+      it.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+      return txt;
+    },
+    despachar: function () { aba('abrir'); document.getElementById('dispatchBtn').click(); },
+    fecharLote: function () { aba('fechar'); document.getElementById('fecharBtn').click(); },
+    pausar: function () { document.getElementById('monBtnPausar').click(); },
+    reiniciar: function () { document.getElementById('monBtnReiniciar').click(); },
+    parar: function () { document.getElementById('monBtnParar').click(); },
+    // fecha o monitor (se ainda estiver rodando, para o robô antes)
+    fecharMonitor: function () {
+      parar(); pausado = false; avisouPausa = false; fila = [];
+      if (typeof window.fecharMonitor === 'function') window.fecharMonitor();
+    },
+    abrirLogin: function () { document.getElementById('btnLogin').click(); },
+    fecharLogin: function () { document.getElementById('btnCancelar').click(); },
+    sincronizar: function () { document.getElementById('btnSyncSetores').click(); },
+    // faz as O.S. de número i (1-based) falharem na PRÓXIMA abertura: demo.falhar([3])
+    falhar: function (lista) { falhas = (lista || []).map(Number); return falhas; },
+    // Promise que resolve com o estado final ('concluido' | 'parado' | 'erros')
+    esperarFim: function () { return new Promise(function (res) { esperando.push(res); }); },
+    aoEvento: function (cb) { ouvintes.push(cb); },
+    estado: function () { return { rodando: rodando, pausado: pausado, modo: modo, atual: atual, total: totalAtual }; },
+  };
+})();
+
+</script>
+<script>
+  // ── Captura global de erros → manda pro Python imprimir (diagnóstico) ──
+  function _reportErr(info){
+    try { if(window.pywebview && pywebview.api && pywebview.api.js_error) pywebview.api.js_error(info); } catch(e){}
+    try { console.error('JS ERROR', info); } catch(e){}
+  }
+  window.addEventListener('error', e => _reportErr({
+    tipo:'error', msg: e.message, src: e.filename, line: e.lineno, col: e.colno,
+    stack: e.error && e.error.stack ? String(e.error.stack) : null }));
+  window.addEventListener('unhandledrejection', e => _reportErr({
+    tipo:'promise', msg: String(e.reason), stack: e.reason && e.reason.stack ? String(e.reason.stack) : null }));
+
+  // ── Bootstrap: aguarda a API Python ficar pronta ──
+  function whenApiReady(cb){
+    if(window.pywebview && window.pywebview.api){ cb(); return; }
+    window.addEventListener('pywebviewready', cb, {once:true});
+  }
+
+  // Estado global
+  const state = {
+    setores: [],
+    ocorrencias: [],
+    causas: [],
+    tipos: [],
+    tecnicos: [],
+    defaults: {},
+    tecnicosSelecionados: new Set(),
+    rowsAbrir: [],
+    rowSeq: 0,
+  };
+
+  // ── Carrega dados iniciais ──
+  whenApiReady(async () => {
+    try {
+      const [info, cred, sets, ocs, cas, tps, tec, def] = await Promise.all([
+        pywebview.api.info(),
+        pywebview.api.carregar_credenciais(),
+        pywebview.api.listar_setores(),
+        pywebview.api.listar_ocorrencias(),
+        pywebview.api.listar_causas(),
+        pywebview.api.listar_tipos(),
+        pywebview.api.listar_tecnicos(),
+        pywebview.api.defaults(),
+      ]);
+
+      if(info?.ok){
+        document.getElementById('setoresCount').textContent = String(info.setores_count);
+        document.getElementById('appVersion').textContent = 'v' + info.versao;
+        const lote = info.lote_id;
+        document.getElementById('topbarLote').textContent = lote.split('-')[1] || lote;
+        document.getElementById('loteIdMain').textContent = lote;
+        document.getElementById('loteSeq').textContent = '#' + (lote.split('.').pop() || '');
+        document.getElementById('loteIdFechar').textContent = lote;
+        document.getElementById('loteSeqFechar').textContent = '#' + (lote.split('.').pop() || '');
+        document.getElementById('footerLoteAbrir').textContent = lote;
+        const agora = new Date().toLocaleTimeString('pt-BR');
+        document.getElementById('loteCriadoAs').textContent = 'Criado às ' + agora;
+      }
+
+      const status = document.getElementById('loteStatus');
+      if(cred?.ok && cred.configurado){
+        status.innerHTML = '<span class="ok-dot"></span>PRONTO PARA DESPACHAR';
+      } else {
+        status.innerHTML = '<span class="ok-dot" style="background:#f3b85a"></span>AGUARDANDO LOGIN';
+      }
+
+      state.setores = sets?.setores || [];
+
+      // ── Setores espelhados do CMMS ──
+      // O robô baixa a lista do CMMS a cada login; aqui a tela recarrega
+      // sozinha quando muda, e o contador SETORES sincroniza na hora ao clicar.
+      async function recarregarSetores(){
+        try {
+          const s = await pywebview.api.listar_setores();
+          if(s?.ok){
+            state.setores = s.setores || [];
+            document.getElementById('setoresCount').textContent = String(state.setores.length);
+          }
+        } catch(e){}
+      }
+      let syncRodando = false;
+      setInterval(async () => {
+        if(syncRodando) return;
+        try {
+          const st = await pywebview.api.setores_status();
+          if(st?.ok && st.setores_count !== state.setores.length) recarregarSetores();
+        } catch(e){}
+      }, 20000);
+      document.getElementById('btnSyncSetores').addEventListener('click', async () => {
+        if(syncRodando) return;
+        const r = await pywebview.api.sincronizar_setores();
+        if(!r?.ok){ showToast(r?.error || 'Não foi possível sincronizar.'); return; }
+        syncRodando = true;
+        const cnt = document.getElementById('setoresCount');
+        cnt.textContent = '⟳';
+        showToast('Sincronizando setores com o CMMS...');
+        const t = setInterval(async () => {
+          const st = await pywebview.api.setores_status();
+          if(st?.ok && !st.rodando){
+            clearInterval(t);
+            syncRodando = false;
+            await recarregarSetores();
+            showToast(st.fonte === 'cmms'
+              ? `Setores iguais ao CMMS: ${st.setores_count}`
+              : 'Não consegui baixar os setores do CMMS.');
+          }
+        }, 2000);
+      });
+
+      state.ocorrencias = ocs?.ocorrencias || [];
+      state.causas = cas?.causas || [];
+      state.tipos = tps?.tipos || [];
+      state.tecnicos = tec?.tecnicos || [];
+      state.defaults = def || {};
+
+      // ── Padrões da nova O.S. (section 01) — DATA = ONTEM ──
+      const padraoData = document.getElementById('padraoData');
+      const padraoTipo = document.getElementById('padraoTipo');
+      const padraoCausa = document.getElementById('padraoCausa');
+      padraoData.value = state.defaults.data || '';
+      padraoTipo.value = state.defaults.tipo || '';
+      padraoCausa.value = state.defaults.causa || '';
+      // Autocomplete nos padrões tipo/causa
+      attachAutocomplete(padraoTipo, () => state.tipos.map(t => ({label: t})));
+      attachAutocomplete(padraoCausa, () => state.causas.map(c => ({label: c})));
+      // Editar um padrão re-propaga pras linhas AINDA vazias (não mexe nas preenchidas)
+      [padraoData, padraoTipo, padraoCausa].forEach(inp =>
+        inp.addEventListener('change', propagarPadroes));
+
+      // Stat "DATA PADRÃO" = ontem
+      document.getElementById('statDataPadrao').textContent = state.defaults.data || '';
+
+      // Fechar: data_ini = 01/01/ano, data_fim = HOJE
+      document.getElementById('inpDataIni').value = state.defaults.ano_ini || '';
+      document.getElementById('inpDataFim').value = state.defaults.hoje || '';
+
+      // Renderiza primeira linha em Abrir
+      adicionarLinha();
+      // Renderiza chips de técnicos (todos selecionados por padrão)
+      renderTecnicos();
+      // Atualiza contador
+      atualizarContador();
+    } catch(e){
+      console.error('Bootstrap falhou:', e);
+      _reportErr({tipo:'bootstrap', msg: String(e), stack: e && e.stack ? String(e.stack) : null});
+    }
+  });
+
+  // ============================================================
+  // TAB SWITCHING
+  // ============================================================
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      const which = t.dataset.tab;
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+      document.querySelectorAll('.pane').forEach(p => {
+        p.classList.toggle('active', p.id === ('pane' + which.charAt(0).toUpperCase() + which.slice(1)));
+      });
+      document.getElementById('footerAbrir').style.display = (which === 'abrir') ? 'flex' : 'none';
+      document.getElementById('footerFechar').style.display = (which === 'fechar') ? 'flex' : 'none';
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  // ============================================================
+  // SPOTLIGHT + TILT 3D + SCROLL PROGRESS
+  // ============================================================
+  document.addEventListener('mousemove', e => {
+    document.documentElement.style.setProperty('--mx', e.clientX + 'px');
+    document.documentElement.style.setProperty('--my', e.clientY + 'px');
+  });
+
+  function attachTilt(el, max = 6){
+    if(!el) return;
+    el.addEventListener('mousemove', e => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(1200px) rotateY(${x * max}deg) rotateX(${-y * max}deg)`;
+    });
+    el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+  }
+  attachTilt(document.getElementById('loteCard'));
+  attachTilt(document.getElementById('loteCardFechar'));
+
+  document.addEventListener('scroll', () => {
+    const pct = (window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight)) * 100;
+    document.documentElement.style.setProperty('--sp', pct + '%');
+  });
+
+  // ============================================================
+  // RIPPLE helper (botões primários)
+  // ============================================================
+  function addRipple(btn){
+    btn.addEventListener('click', e => {
+      const r = btn.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      const size = Math.max(r.width, r.height);
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - r.left - size/2) + 'px';
+      ripple.style.top = (e.clientY - r.top - size/2) + 'px';
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 800);
+    });
+  }
+  addRipple(document.getElementById('dispatchBtn'));
+  addRipple(document.getElementById('fecharBtn'));
+
+  // ============================================================
+  // ABRIR O.S. — linhas dinâmicas + autocomplete
+  // ============================================================
+  function getPadroes(){
+    return {
+      data: (document.getElementById('padraoData')?.value || state.defaults.data || '').trim(),
+      tipo: (document.getElementById('padraoTipo')?.value || state.defaults.tipo || '').trim(),
+      causa: (document.getElementById('padraoCausa')?.value || state.defaults.causa || '').trim(),
+    };
+  }
+
+  // Re-aplica os padrões nas linhas que o usuário ainda NÃO tocou (causa/tipo/data
+  // = vazios ou ainda iguais ao padrão anterior). Não mexe em valores customizados.
+  function propagarPadroes(){
+    const p = getPadroes();
+    state.rowsAbrir.forEach(r => {
+      if(!r.dirtyCausa) r.inputCausa.value = p.causa;
+      if(!r.dirtyTipo)  r.inputTipo.value  = p.tipo;
+      if(!r.dirtyData)  r.inputData.value  = p.data;
+    });
+  }
+
+  function adicionarLinha(){
+    state.rowSeq++;
+    const idx = state.rowsAbrir.length + 1;
+    const id = 'r' + state.rowSeq;
+    const p = getPadroes();
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.dataset.rowId = id;
+    row.innerHTML = `
+      <div class="idx mono">${String(idx).padStart(2,'0')}</div>
+      <input class="cell ac-setor" placeholder="clique pra escolher" autocomplete="off" spellcheck="false">
+      <input class="cell ac-ocorrencia" placeholder="clique pra escolher" autocomplete="off" spellcheck="false">
+      <input class="cell ac-causa" autocomplete="off" spellcheck="false">
+      <input class="cell ac-tipo" autocomplete="off" spellcheck="false">
+      <input class="cell mono in-data" placeholder="dd/mm/aaaa">
+      <button class="x" data-tip="Remover linha" type="button">×</button>
+    `;
+    document.getElementById('abrirRows').appendChild(row);
+
+    const inputSetor = row.querySelector('.ac-setor');
+    const inputOcor = row.querySelector('.ac-ocorrencia');
+    const inputCausa = row.querySelector('.ac-causa');
+    const inputTipo = row.querySelector('.ac-tipo');
+    const inputData = row.querySelector('.in-data');
+    const btnX = row.querySelector('.x');
+
+    // Valores iniciais herdados dos padrões
+    inputCausa.value = p.causa;
+    inputTipo.value = p.tipo;
+    inputData.value = p.data;
+
+    const rec = {id, row, inputSetor, inputOcor, inputCausa, inputTipo, inputData,
+                 dirtyCausa: false, dirtyTipo: false, dirtyData: false};
+
+    // Autocomplete: setor SÓ NOME (sem código), busca inteligente, abre no clique
+    attachAutocomplete(inputSetor, () => state.setores.map(s => ({label: s.nome})), {search: buscarSetor});
+    attachAutocomplete(inputOcor, () => state.ocorrencias.map(o => ({label: o})));
+    attachAutocomplete(inputCausa, () => state.causas.map(c => ({label: c})));
+    attachAutocomplete(inputTipo, () => state.tipos.map(t => ({label: t})));
+
+    // Marca como "customizado" quando o usuário edita (pra propagarPadroes não sobrescrever)
+    inputCausa.addEventListener('input', () => rec.dirtyCausa = true);
+    inputTipo.addEventListener('input', () => rec.dirtyTipo = true);
+    inputData.addEventListener('input', () => rec.dirtyData = true);
+
+    // Auto-adicionar nova linha quando setor+ocorrencia preenchidos
+    let autoAdded = false;
+    function maybeAuto(){
+      if(autoAdded) return;
+      if(inputSetor.value.trim() && inputOcor.value.trim()){
+        autoAdded = true;
+        adicionarLinha();
+      }
+      atualizarContador();
+    }
+    inputSetor.addEventListener('input', maybeAuto);
+    inputOcor.addEventListener('input', maybeAuto);
+
+    btnX.addEventListener('click', () => {
+      if(state.rowsAbrir.length <= 1){
+        inputSetor.value = '';
+        inputOcor.value = '';
+      } else {
+        row.remove();
+        state.rowsAbrir = state.rowsAbrir.filter(r => r.id !== id);
+        document.querySelectorAll('#abrirRows .row .idx').forEach((el, i) => {
+          el.textContent = String(i+1).padStart(2,'0');
+        });
+      }
+      atualizarContador();
+    });
+
+    state.rowsAbrir.push(rec);
+    atualizarContador();
+  }
+
+  function atualizarContador(){
+    const validas = state.rowsAbrir.filter(r =>
+      r.inputSetor.value.trim() && r.inputOcor.value.trim()
+    ).length;
+    const counter = document.getElementById('counter');
+    const btnCount = document.getElementById('btnCount');
+    if(counter) counter.textContent = String(validas);
+    if(btnCount) btnCount.textContent = String(validas);
+  }
+
+  // ============================================================
+  // AUTOCOMPLETE genérico (setor, ocorrência)
+  // ============================================================
+  let acPop = null;
+  let acTarget = null;
+  let acItems = [];
+  let acFocus = -1;
+
+  function ensureAcPop(){
+    if(acPop) return acPop;
+    acPop = document.createElement('div');
+    acPop.className = 'ac-pop';
+    document.body.appendChild(acPop);
+    return acPop;
+  }
+
+  function fecharAc(){
+    if(acPop){ acPop.classList.remove('open'); }
+    acTarget = null;
+    acFocus = -1;
+  }
+
+  // Posiciona o dropdown (position:fixed) colado ao input. Abre pra baixo;
+  // se não couber embaixo, abre pra cima. Reusado no abrir() e no scroll.
+  function posicionarAc(){
+    if(!acPop || !acTarget) return;
+    const r = acTarget.getBoundingClientRect();
+    acPop.style.left = r.left + 'px';
+    acPop.style.width = r.width + 'px';
+    const h = acPop.offsetHeight || 0;             // altura já renderizada (<=280)
+    const abaixo = window.innerHeight - r.bottom;  // espaço livre abaixo do input
+    if(abaixo < h + 8 && r.top > abaixo){
+      acPop.style.top = Math.max(8, r.top - h - 4) + 'px';   // não cabe → abre pra CIMA
+    } else {
+      acPop.style.top = (r.bottom + 4) + 'px';               // abre pra BAIXO (normal)
+    }
+  }
+
+  // ── Busca inteligente de setor (portada do app antigo) ──
+  // Entende número exato, sinônimos e separa número/letra. Score:
+  // número casado +100 / errado -50, texto prefix +20, query inteira +150.
+  const SINONIMOS = {apto:'apartamento', ap:'apartamento', pav:'pavimento',
+    consult:'consultorio', circ:'circulacao', recep:'recepcao', ed:'edificio',
+    amb:'ambiente', tec:'tecnico', sala:'sala'};
+  function _expandir(p){ return SINONIMOS[p] || p; }
+  function _normalizar(s){
+    s = (s||'').toLowerCase().trim();
+    s = s.normalize('NFD').replace(/[̀-ͯ]/g, '');  // tira acentos
+    s = s.replace(/º/g, '').replace(/ª/g, '');
+    s = s.replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2');
+    s = s.replace(/[^\w\s]/g, ' ');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function buscarSetor(query, labels, limite){
+    const qn = _normalizar(query);
+    if(!qn) return labels.slice(0, limite);  // vazio → tudo (já alfabético)
+    const palavras = qn.split(' ');
+    const qNums = palavras.filter(p => /^\d+$/.test(p));
+    const qText = palavras.filter(p => !/^\d+$/.test(p)).map(_expandir);
+    const res = [];
+    for(const s of labels){
+      const sn = _normalizar(s);
+      const snP = sn.split(' ');
+      const snNums = snP.filter(p => /^\d+$/.test(p));
+      let score = 0;
+      for(const n of qNums){ score += snNums.includes(n) ? 100 : -50; }
+      for(const qt of qText){
+        let achou = false;
+        for(const st of snP){
+          const ste = _expandir(st);
+          if(ste === qt || ste.startsWith(qt) || qt.startsWith(ste)){ achou = true; break; }
+        }
+        score += achou ? 20 : -5;
+      }
+      if(sn.includes(qn)) score += 150;
+      score -= Math.floor(s.length / 30);
+      if(score > 0) res.push([score, s]);
+    }
+    res.sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1));
+    return res.slice(0, limite).map(x => x[1]);
+  }
+
+  function attachAutocomplete(input, getOptions, opts={}){
+    // Abre SEMPRE no foco/clique mostrando a lista inteira (alfabética).
+    // Ao digitar, filtra. opts.search = função custom (ex.: buscarSetor).
+    const CAP = 600;  // limite de itens renderizados (listas têm scroll)
+    let suppressNextOpen = false;  // evita reabrir o dropdown logo após selecionar
+    function abrir(){
+      if(suppressNextOpen){ suppressNextOpen = false; return; }
+      const q = input.value.trim().toLowerCase();
+      const all = getOptions();
+      let matches;
+      if(opts.search){
+        const labels = all.map(o => o.label);
+        matches = opts.search(input.value, labels, CAP).map(l => ({label: l}));
+      } else {
+        matches = q
+          ? all.filter(item => item.label.toLowerCase().includes(q)).slice(0, CAP)
+          : all.slice(0, CAP);
+      }
+      ensureAcPop();
+      acTarget = input;
+      acItems = matches;
+      acFocus = -1;
+      if(!matches.length){
+        acPop.innerHTML = '<div class="ac-empty">Nenhum resultado</div>';
+      } else {
+        acPop.innerHTML = matches.map((m, i) =>
+          `<div class="ac-item" data-i="${i}"><span>${escapeHtml(m.label)}</span>${m.meta ? `<span class="meta">${escapeHtml(m.meta)}</span>` : ''}</div>`
+        ).join('');
+      }
+      acPop.classList.add('open');
+      posicionarAc();   // depois de 'open' → offsetHeight válido pro flip pra cima
+      acPop.querySelectorAll('.ac-item').forEach(el => {
+        el.addEventListener('mousedown', e => {
+          e.preventDefault();
+          const i = +el.dataset.i;
+          input.value = acItems[i].label;
+          fecharAc();
+          // Suprime a reabertura: o dispatch de 'input' abaixo atualiza
+          // contador/auto-linha, mas NÃO deve reabrir o dropdown.
+          suppressNextOpen = true;
+          input.dispatchEvent(new Event('input'));
+        });
+      });
+    }
+    input.addEventListener('input', abrir);
+    // Foco E clique abrem a lista (clique cobre o caso de já estar focado)
+    input.addEventListener('focus', abrir);
+    input.addEventListener('click', abrir);
+    input.addEventListener('blur', () => setTimeout(() => {
+      if(acTarget === input) fecharAc();   // só fecha se o dropdown ainda é DESTE campo
+    }, 150));                              // (evita fechar o que outro campo abriu = bug do 2º clique)
+    input.addEventListener('keydown', e => {
+      if(!acPop || !acPop.classList.contains('open') || acTarget !== input) return;
+      if(e.key === 'ArrowDown'){
+        e.preventDefault();
+        acFocus = Math.min(acFocus + 1, acItems.length - 1);
+        applyAcFocus();
+      } else if(e.key === 'ArrowUp'){
+        e.preventDefault();
+        acFocus = Math.max(acFocus - 1, 0);
+        applyAcFocus();
+      } else if(e.key === 'Enter' && acFocus >= 0){
+        e.preventDefault();
+        input.value = acItems[acFocus].label;
+        fecharAc();
+        input.dispatchEvent(new Event('input'));
+      } else if(e.key === 'Escape'){
+        fecharAc();
+      }
+    });
+  }
+
+  function applyAcFocus(){
+    if(!acPop) return;
+    acPop.querySelectorAll('.ac-item').forEach((el, i) => {
+      el.classList.toggle('kb-focus', i === acFocus);
+      if(i === acFocus) el.scrollIntoView({block:'nearest'});
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ── Fechar dropdown ao clicar FORA (mousedown = mais confiável que click) ──
+  // Fecha se o clique não foi dentro do popup nem no input que o abriu.
+  document.addEventListener('mousedown', e => {
+    if(!acPop || !acPop.classList.contains('open')) return;
+    if(acPop.contains(e.target)) return;          // clicou num item → deixa o item tratar
+    if(e.target === acTarget) return;             // clicou no próprio input → mantém
+    fecharAc();
+  }, true);
+  // ── Scroll: rolar DENTRO do dropdown rola normal; rolar a PÁGINA reposiciona
+  //    o dropdown colado ao input (e fecha só se o input sair da tela). ──
+  window.addEventListener('scroll', (e) => {
+    if(!acPop || !acPop.classList.contains('open')) return;
+    if(acPop === e.target || acPop.contains(e.target)) return;  // rolando DENTRO → deixa rolar
+    if(!acTarget) return;
+    const r = acTarget.getBoundingClientRect();
+    if(r.bottom < 0 || r.top > window.innerHeight) fecharAc();   // input saiu da tela
+    else posicionarAc();                                         // segue colado ao input
+  }, true);
+  // ── Fechar se a janela perder foco / redimensionar ──
+  window.addEventListener('resize', fecharAc);
+  window.addEventListener('blur', fecharAc);
+
+  // ============================================================
+  // FECHAR O.S. — chips de técnicos
+  // ============================================================
+  function renderTecnicos(){
+    const grid = document.getElementById('tecGrid');
+    if(!grid) return;
+    grid.innerHTML = '';
+    state.tecnicos.forEach((t, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'chip selected';
+      chip.dataset.idx = i;
+      // Por padrão TODOS começam selecionados
+      state.tecnicosSelecionados.add(i);
+      chip.innerHTML = `<span class="nome">${escapeHtml(toTitleCase(t.nome))}</span><span class="mat">${escapeHtml(t.matricula)}</span>`;
+      chip.addEventListener('click', () => {
+        if(chip.classList.toggle('selected')){
+          state.tecnicosSelecionados.add(i);
+        } else {
+          state.tecnicosSelecionados.delete(i);
+        }
+        document.getElementById('fecharTecCount').textContent = String(state.tecnicosSelecionados.size);
+      });
+      grid.appendChild(chip);
+    });
+    document.getElementById('fecharTecCount').textContent = String(state.tecnicosSelecionados.size);
+  }
+
+  function toTitleCase(s){
+    return s.toLowerCase().replace(/(^|\s|de\s)([a-zà-ú])/g, (_, p, c) => p + c.toUpperCase());
+  }
+
+  // ============================================================
+  // BOTÕES PRIMÁRIOS (stubs por enquanto)
+  // ============================================================
+  document.getElementById('dispatchBtn').addEventListener('click', async () => {
+    const linhas = state.rowsAbrir
+      .map(r => ({
+        setor: r.inputSetor.value.trim(),
+        ocorrencia: r.inputOcor.value.trim(),
+        causa: r.inputCausa.value.trim(),
+        tipo: r.inputTipo.value.trim(),
+        data: r.inputData.value.trim(),
+      }))
+      .filter(l => l.setor && l.ocorrencia);
+    if(!linhas.length){
+      showToast('Preencha ao menos uma O.S.');
+      return;
+    }
+    try {
+      const r = await pywebview.api.abrir_lote_iniciar(linhas);
+      if(r?.ok){
+        abrirMonitor(r.total, 'abertura');
+      } else if(r?.erros){
+        showToast('✗ ' + r.erros[0]);
+      } else {
+        showToast('✗ ' + (r?.error || 'Erro'));
+      }
+    } catch(e){ showToast('Erro: ' + e.message); }
+  });
+
+  document.getElementById('fecharBtn').addEventListener('click', async () => {
+    const dataIni = document.getElementById('inpDataIni').value.trim();
+    const dataFim = document.getElementById('inpDataFim').value.trim();
+    const tecs = [...state.tecnicosSelecionados].map(i => state.tecnicos[i]);
+    if(!dataIni || !dataFim){ showToast('Preencha as datas'); return; }
+    if(!tecs.length){ showToast('Escolha ao menos 1 técnico'); return; }
+    try {
+      const r = await pywebview.api.fechar_lote_iniciar({ data_ini: dataIni, data_fim: dataFim, tecnicos: tecs });
+      if(r?.ok){
+        abrirMonitor(0, 'fechamento');
+      } else {
+        showToast('✗ ' + (r?.error || 'Erro'));
+      }
+    } catch(e){ showToast('Erro: ' + e.message); }
+  });
+
+  // ============================================================
+  // MONITOR OVERLAY — recebe eventos do Python via __AT_event
+  // ============================================================
+  const mon = {
+    overlay: document.getElementById('monitorOverlay'),
+    console: document.getElementById('monConsole'),
+    cur: document.getElementById('monCur'),
+    total: document.getElementById('monTotal'),
+    pct: document.getElementById('monPct'),
+    fill: document.getElementById('monFill'),
+    ok: document.getElementById('monOk'),
+    err: document.getElementById('monErr'),
+    rest: document.getElementById('monRest'),
+    status: document.getElementById('monStatus'),
+    statusTxt: document.getElementById('monStatusTxt'),
+    eyebrow: document.getElementById('monEyebrow'),
+    lote: document.getElementById('monLote'),
+    iniciado: document.getElementById('monIniciado'),
+    clock: document.getElementById('monClock'),
+    btnPausar: document.getElementById('monBtnPausar'),
+    btnReiniciar: document.getElementById('monBtnReiniciar'),
+    btnParar: document.getElementById('monBtnParar'),
+    _total: 0, _ok: 0, _err: 0, _finalizado: false, _clockTimer: null,
+  };
+
+  function abrirMonitor(total, tipo){
+    mon._total = total; mon._ok = 0; mon._err = 0; mon._finalizado = false;
+    mon.console.innerHTML = '';
+    mon.cur.textContent = '0';
+    mon.total.textContent = String(total);
+    mon.pct.textContent = '0%';
+    mon.fill.style.width = '0%';
+    mon.ok.textContent = '0';
+    mon.err.textContent = '0';
+    mon.rest.textContent = String(total);
+    mon.eyebrow.textContent = (tipo === 'fechamento')
+      ? 'PROTOCOLO · Fechamento em Lote' : 'PROTOCOLO · Abertura em Lote';
+    mon.lote.textContent = document.getElementById('loteIdMain').textContent;
+    mon.iniciado.textContent = 'iniciado às ' + new Date().toLocaleTimeString('pt-BR');
+    setMonStatus('exec', 'EXECUTANDO');
+    // Reset botões
+    mon.btnPausar.disabled = false; mon.btnPausar.textContent = '⏸ PAUSAR';
+    mon.btnReiniciar.disabled = false;
+    mon.btnParar.textContent = '⏹ PARAR';
+    mon.overlay.classList.add('active');
+    // Relógio ao vivo
+    clearInterval(mon._clockTimer);
+    mon._clockTimer = setInterval(() => {
+      mon.clock.textContent = 'TEMPO REAL · ' + new Date().toLocaleTimeString('pt-BR');
+    }, 1000);
+    // Polling de eventos do robô (modelo PULL — thread-safe no WebView2)
+    clearInterval(mon._drainTimer);
+    mon._draining = false;
+    mon._drainTimer = setInterval(drainMonitor, 150);
+  }
+
+  function fecharMonitor(){
+    mon.overlay.classList.remove('active');
+    clearInterval(mon._clockTimer);
+    clearInterval(mon._drainTimer);
+  }
+
+  function setMonStatus(cls, txt){
+    mon.status.className = 'status-pill ' + cls;
+    mon.statusTxt.textContent = txt;
+  }
+
+  function monLog(msg, tag){
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    const t = new Date().toLocaleTimeString('pt-BR');
+    line.innerHTML = `<span class="t">${t}</span><span class="m ${tag||'info'}">${escapeHtml(msg)}</span>`;
+    mon.console.appendChild(line);
+    mon.console.scrollTop = mon.console.scrollHeight;
+    // Contadores heurísticos
+    if((tag === 'ok') && /✓\s*OS/i.test(msg)) { mon._ok++; mon.ok.textContent = String(mon._ok); }
+    if(tag === 'erro' && /✗/.test(msg)) { mon._err++; mon.err.textContent = String(mon._err); }
+  }
+
+  function monProgress(atual, total){
+    if(total && total !== mon._total){ mon._total = total; mon.total.textContent = String(total); }
+    mon.cur.textContent = String(atual);
+    const pct = mon._total ? Math.round(atual / mon._total * 100) : 0;
+    mon.pct.textContent = pct + '%';
+    mon.fill.style.width = pct + '%';
+    mon.rest.textContent = String(Math.max(0, mon._total - atual));
+  }
+
+  function monFinalizado(estado){
+    mon._finalizado = true;
+    if(estado === 'concluido') setMonStatus('done', 'CONCLUÍDO');
+    else if(estado === 'parado') setMonStatus('paused', 'PARADO');
+    else setMonStatus('err', 'COM ERROS');
+    mon.btnPausar.disabled = true;
+    mon.btnReiniciar.disabled = true;
+    mon.btnParar.textContent = '✓ FECHAR';
+  }
+
+  // Botões do monitor → API Python
+  mon.btnPausar.addEventListener('click', async () => {
+    const r = await pywebview.api.monitor_pausar();
+    if(r?.ok){
+      if(r.pausado){ setMonStatus('paused', 'PAUSADO'); mon.btnPausar.textContent = '▶ RETOMAR'; }
+      else { setMonStatus('exec', 'EXECUTANDO'); mon.btnPausar.textContent = '⏸ PAUSAR'; }
+    }
+  });
+  // PARAR/REINICIAR são instantâneos (matam o processo do robô direto no
+  // Python). 1 clique só. Evita clique-duplo acidental com um trava de 1.2s.
+  let monBusy = false;
+  function travar(ms){ monBusy = true; setTimeout(() => monBusy = false, ms || 1200); }
+
+  mon.btnReiniciar.addEventListener('click', async () => {
+    if(mon._finalizado || monBusy) return;
+    travar();
+    setMonStatus('exec', 'REINICIANDO');
+    mon._ok = 0; mon._err = 0; mon.ok.textContent = '0'; mon.err.textContent = '0';
+    mon._finalizado = false;
+    mon.btnPausar.disabled = false; mon.btnPausar.textContent = '⏸ PAUSAR';
+    try { await pywebview.api.monitor_reiniciar(); } catch(e){}
+  });
+
+  mon.btnParar.addEventListener('click', async () => {
+    if(mon._finalizado){ fecharMonitor(); return; }
+    if(monBusy) return;
+    travar();
+    setMonStatus('paused', 'PARANDO…');
+    try { await pywebview.api.monitor_parar(); } catch(e){}
+  });
+
+  // ── Dispatcher central de eventos vindos do Python ──
+  // Modelo PULL: o JS PUXA os eventos via monitor_drain() num timer (abaixo),
+  // em vez do Python empurrar via evaluate_js (que dava tela preta no WebView2).
+  function handleEvent(ev){
+    try {
+      const tipo = ev.tipo;
+      if(tipo === 'monitor_log') monLog(ev.msg, ev.tag);
+      else if(tipo === 'monitor_progress') monProgress(ev.atual, ev.total);
+      else if(tipo === 'monitor_finalizado') monFinalizado(ev.estado);
+      else if(tipo === 'fechar_breakdown') fecharBreakdown(ev.total, ev.ano, ev.validas);
+      else if(tipo === 'fechar_oslist') fecharOslist(ev.lista);
+    } catch(e){ console.error('handleEvent', ev.tipo, e); }
+  }
+
+  async function drainMonitor(){
+    if(mon._draining) return;       // evita chamadas sobrepostas
+    mon._draining = true;
+    try {
+      const r = await pywebview.api.monitor_drain();
+      if(r && r.eventos && r.eventos.length){
+        for(const ev of r.eventos) handleEvent(ev);
+      }
+    } catch(e){ /* silencioso */ }
+    finally { mon._draining = false; }
+  }
+
+  // ── Atualiza a aba Fechar (atrás do monitor) com o resultado da busca ──
+  function fecharBreakdown(total, ano, validas){
+    document.getElementById('fecharTotal').textContent = String(total);
+    document.getElementById('fecharAno').textContent = String(ano);
+    document.getElementById('fecharValidas').textContent = String(validas);
+    document.getElementById('bdTotal').textContent = String(total);
+    document.getElementById('bdAno').textContent = String(ano);
+    document.getElementById('bdValidas').textContent = String(validas);
+    document.getElementById('fecharResNum').textContent = String(validas);
+    document.getElementById('fecharResTotal').textContent = String(total);
+    document.getElementById('fecharResDist').textContent =
+      `distribuídas entre ${state.tecnicosSelecionados.size} técnicos`;
+    document.getElementById('fecharResHint').textContent = `${validas} de ${total} prontas pra fechar`;
+    document.getElementById('fecharResultado').style.display = 'block';
+    const st = document.getElementById('fecharStatus');
+    st.innerHTML = `<span class="ok-dot"></span>${validas} PRONTAS PARA FECHAR`;
+  }
+
+  function fecharOslist(lista){
+    const el = document.getElementById('osList');
+    el.innerHTML = '';
+    const max = 12;
+    lista.slice(0, max).forEach((o, i) => {
+      const sit = o.situacao === 'A' ? 'a' : 'p';
+      const sitTxt = o.situacao === 'A' ? 'ABERTA' : 'PEND.';
+      const row = document.createElement('div');
+      row.className = 'os-row';
+      row.innerHTML = `<span class="idx">${String(i+1).padStart(2,'0')}.</span>`
+        + `<span class="num">${escapeHtml(String(o.numero||''))}</span>`
+        + `<span class="badge ${sit}">${sitTxt}</span>`
+        + `<span class="date">${escapeHtml(String(o.data_abertura||''))}</span>`
+        + `<span class="setor">${escapeHtml(String(o.setor||''))}</span>`;
+      el.appendChild(row);
+    });
+    if(lista.length > max){
+      const more = document.createElement('div');
+      more.className = 'os-row';
+      more.style.justifyContent = 'center';
+      more.innerHTML = `<span class="setor" style="grid-column:1/-1;text-align:center;color:var(--dim);font-style:italic">+ ${lista.length - max} mais</span>`;
+      el.appendChild(more);
+    }
+  }
+
+  // ── MODAL DE LOGIN ──
+  const modal = document.getElementById('loginModal');
+  const dialog = document.getElementById('loginDialog');
+  const inpUsuario = document.getElementById('inpUsuario');
+  const inpSenha = document.getElementById('inpSenha');
+  const btnSalvar = document.getElementById('btnSalvar');
+  const btnCancelar = document.getElementById('btnCancelar');
+  const btnEye = document.getElementById('btnEye');
+  const iconEyeOpen = document.getElementById('iconEyeOpen');
+  const iconEyeClosed = document.getElementById('iconEyeClosed');
+  const feedback = document.getElementById('loginFeedback');
+
+  async function abrirModal(){
+    feedback.textContent = '';
+    feedback.classList.remove('show', 'ok', 'err');
+    // Carrega credenciais existentes (descriptografadas)
+    try {
+      const r = await pywebview.api.carregar_credenciais();
+      if(r && r.ok){
+        inpUsuario.value = r.usuario || '';
+        inpSenha.value = r.senha || '';
+      }
+    } catch(e){}
+    modal.classList.add('active');
+    setTimeout(() => inpUsuario.focus(), 100);
+  }
+
+  function fecharModal(){
+    modal.classList.remove('active');
+  }
+
+  document.getElementById('btnLogin').addEventListener('click', abrirModal);
+  btnCancelar.addEventListener('click', fecharModal);
+
+  // Click no backdrop (fora do dialog) fecha
+  modal.addEventListener('click', e => {
+    if(e.target === modal) fecharModal();
+  });
+
+  // Esc fecha
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && modal.classList.contains('active')) fecharModal();
+  });
+
+  // Toggle senha visível/oculta
+  btnEye.addEventListener('click', () => {
+    const oculta = inpSenha.type === 'password';
+    inpSenha.type = oculta ? 'text' : 'password';
+    iconEyeOpen.style.display = oculta ? 'block' : 'none';
+    iconEyeClosed.style.display = oculta ? 'none' : 'block';
+  });
+
+  // Tilt 3D no dialog
+  dialog.addEventListener('mousemove', e => {
+    const r = dialog.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    dialog.style.transform = `perspective(1500px) rotateY(${x * 3}deg) rotateX(${-y * 3}deg)`;
+  });
+  dialog.addEventListener('mouseleave', () => { dialog.style.transform = ''; });
+
+  async function salvarLogin(){
+    const u = inpUsuario.value.trim();
+    const s = inpSenha.value;
+    if(!u || !s){
+      feedback.textContent = 'Preencha usuário e senha.';
+      feedback.classList.add('show', 'err');
+      return;
+    }
+    btnSalvar.disabled = true;
+    try {
+      const r = await pywebview.api.salvar_credenciais(u, s);
+      if(r && r.ok){
+        feedback.textContent = '✓ Credenciais salvas com criptografia.';
+        feedback.classList.add('show', 'ok');
+        feedback.classList.remove('err');
+        // Atualiza status do lote
+        const status = document.getElementById('loteStatus');
+        status.innerHTML = '<span class="ok-dot"></span>PRONTO PARA DESPACHAR';
+        // Toast + fecha modal após 600ms
+        showToast('Login configurado · pronto pra despachar');
+        setTimeout(() => { fecharModal(); }, 600);
+      } else {
+        feedback.textContent = '✗ ' + (r && r.error || 'Erro ao salvar.');
+        feedback.classList.add('show', 'err');
+      }
+    } catch(e){
+      feedback.textContent = '✗ ' + (e.message || 'Erro inesperado.');
+      feedback.classList.add('show', 'err');
+    } finally {
+      btnSalvar.disabled = false;
+    }
+  }
+  btnSalvar.addEventListener('click', salvarLogin);
+  // Enter no input dispara salvar
+  [inpUsuario, inpSenha].forEach(i => i.addEventListener('keydown', e => {
+    if(e.key === 'Enter') salvarLogin();
+  }));
+
+  // ── Toast helper ──
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+</script>
+
+</body>
+</html>

@@ -21,41 +21,56 @@
       name: 'Alphatherm ERP',
       tag: { en: 'web · 15+ modules', pt: 'web · 15+ módulos' },
       pitch: {
-        en: 'The whole company in one login: sales, operations, finance, HR and stock.',
-        pt: 'A empresa inteira num login só: comercial, operação, financeiro, RH e estoque.',
+        en: 'The whole company in one login: director panel, field work orders, schedule, sales, finance, HR and stock.',
+        pt: 'A empresa inteira num login só: painel do diretor, OS do campo, agenda, comercial, financeiro, RH e estoque.',
       },
       steps: [
-        { do: 'point', sel: '#hero', wide: true, ms: 2600,
+        { do: 'point', sel: '#hero', wide: true, ms: 2200,
           label: { en: 'One login', pt: 'Um login só' },
           cap: { en: 'Every morning starts here: the whole operation of three companies in one place.', pt: 'Todo dia começa aqui: a operação inteira de três empresas num lugar só.' } },
-        { do: 'point', sel: '#modules', ms: 2800,
-          label: { en: '15+ modules', pt: '15+ módulos' },
-          cap: { en: 'Each module replaced a spreadsheet: sales, operations, finance, HR, stock and more.', pt: 'Cada módulo substituiu uma planilha: comercial, operação, financeiro, RH, estoque e mais.' } },
-        { do: 'click', sel: '#mod-fin', ms: 600,
+        { do: 'click', sel: '#nav-dir', ms: 1600,
+          label: { en: 'Director panel', pt: 'Painel do diretor' },
+          cap: { en: 'Revenue month by month, by business line, and what needs attention today.', pt: 'Faturamento mês a mês, por setor, e o que precisa de atenção hoje.' } },
+        { do: 'point', sel: '#dir-chart', ms: 2200 },
+        { do: 'point', sel: '#dir-alerts', ms: 2000 },
+        { do: 'click', sel: '#nav-os', ms: 900,
+          label: { en: 'From the field', pt: 'Direto do campo' },
+          cap: { en: 'Work orders filled on the technicians\' phones land here, ready for the office.', pt: 'As OS preenchidas no celular dos técnicos chegam aqui, prontas para o escritório.' } },
+        { do: 'point', sel: '#os-table', ms: 1800 },
+        { do: 'click', sel: '#os-row', ms: 1200,
+          label: { en: 'Review the order', pt: 'Revisar a OS' },
+          cap: { en: 'Check-in time and place, photos, checklist and the customer\'s signature.', pt: 'Hora e local do check-in, fotos, checklist e a assinatura do cliente.' } },
+        { do: 'point', sel: '#os-photos', ms: 1800 },
+        { do: 'point', sel: '#os-sign', ms: 1600 },
+        { do: 'click', sel: '#os-approve', ms: 1400,
+          label: { en: 'Approve and bill', pt: 'Aprovar e cobrar' },
+          cap: { en: 'Approve, and the charge is generated with one more click.', pt: 'Aprova, e a cobrança sai com mais um clique.' } },
+        { do: 'click', sel: '#os-bill', ms: 1800 },
+        { do: 'click', sel: '#os-close', ms: 400 },
+        { do: 'click', sel: '#nav-agenda', ms: 1400,
+          label: { en: 'Team schedule', pt: 'Agenda da equipe' },
+          cap: { en: 'The week of every technician. A new visit goes straight into the schedule.', pt: 'A semana de cada técnico. Uma visita nova entra direto na agenda.' } },
+        { do: 'click', sel: '#agenda-new', ms: 900 },
+        { do: 'click', sel: '#agenda-save', focus: '#agenda-modal', ms: 600 },
+        { do: 'point', sel: '#agenda-grid', ms: 2000 },
+        { do: 'click', sel: '#nav-crm', ms: 1400,
+          label: { en: 'Sales pipeline', pt: 'Funil comercial' },
+          cap: { en: 'Every deal from lead to signed contract, against the month\'s target.', pt: 'Cada negócio do lead ao contrato assinado, contra a meta do mês.' } },
+        { do: 'point', sel: '#crm-card', ms: 1400 },
+        { do: 'click', sel: '#crm-move', focus: '#crm-board', ms: 1600 },
+        { do: 'point', sel: '#crm-meta', ms: 2000 },
+        { do: 'click', sel: '#nav-fin', ms: 600,
           label: { en: 'Finance', pt: 'Financeiro' },
-          cap: { en: 'Finance has its own home: payables, receivables, reconciliation and the cash book.', pt: 'O financeiro tem a própria casa: contas a pagar e a receber, conciliação e livro de caixa.' } },
-        { do: 'point', sel: '#fin-grid', ms: 2400 },
-        { do: 'click', sel: '#card-pagar', ms: 600,
-          label: { en: 'Payables', pt: 'Contas a pagar' },
-          cap: { en: 'What is due this week, what is overdue and what was paid, at a glance.', pt: 'O que vence na semana, o que atrasou e o que já foi pago, num olhar.' } },
-        { do: 'point', sel: '#pagar-kpis', ms: 2200 },
-        { do: 'click', sel: '#pay-btn', focus: '#pagar-table', ms: 2600,
-          label: { en: 'Pay a bill', pt: 'Dar baixa' },
-          cap: { en: 'Marking a bill as paid updates the totals on the spot.', pt: 'Dar baixa numa conta atualiza os totais na hora.' } },
-        { do: 'point', sel: '#pagar-kpis', ms: 1800 },
+          cap: { en: 'Payables, receivables, reconciliation and the cash book. Paying a bill updates the totals on the spot.', pt: 'Contas a pagar e a receber, conciliação e caixa. Dar baixa numa conta atualiza os totais na hora.' } },
+        { do: 'click', sel: '#card-pagar', ms: 900 },
+        { do: 'click', sel: '#pay-btn', focus: '#pagar-table', ms: 1800 },
+        { do: 'point', sel: '#pagar-kpis', ms: 1600 },
         { do: 'click', sel: '#nav-rh', ms: 600,
-          label: { en: 'HR', pt: 'RH' },
-          cap: { en: 'HR keeps every employee, contract and payroll item. Search filters as you type.', pt: 'O RH guarda cada funcionário, contrato e item da folha. A busca filtra enquanto você digita.' } },
-        { do: 'type', sel: '#rh-search', text: 'Lucas', focus: '#rh-table', ms: 1600 },
-        { do: 'run', run: 'demo.type("#rh-search", "")', ms: 300 },
-        { do: 'click', sel: '#rh-show-sal', focus: '#rh-table', ms: 2600,
-          label: { en: 'Permissions', pt: 'Permissões' },
-          cap: { en: 'Salaries stay hidden until someone with permission chooses to see them.', pt: 'Os salários ficam escondidos até alguém com permissão pedir para ver.' } },
-        { do: 'click', sel: '#nav-stock', ms: 600,
-          label: { en: 'Stock', pt: 'Estoque' },
-          cap: { en: 'Stock: every part with its minimum and ideal level. What is low is flagged to buy.', pt: 'Estoque: cada peça com o mínimo e o ideal. O que está baixo vira pedido de compra.' } },
-        { do: 'point', sel: '#stock-kpis', ms: 2000 },
-        { do: 'point', sel: '#stock-table', ms: 2600 },
+          label: { en: 'HR and stock', pt: 'RH e estoque' },
+          cap: { en: 'HR with permission-protected salaries, and stock that flags what needs buying.', pt: 'RH com salários protegidos por permissão, e estoque que avisa o que precisa comprar.' } },
+        { do: 'click', sel: '#rh-show-sal', focus: '#rh-table', ms: 2000 },
+        { do: 'click', sel: '#nav-stock', ms: 600 },
+        { do: 'point', sel: '#stock-table', ms: 2200 },
       ],
     },
     {
@@ -113,7 +128,7 @@
     },
     {
       id: 'alphaneo', kind: 'desktop', W: 1440, H: 860, zoom: 2,
-      src: 'demos/alphaneo/index.html', poster: 'assets/shots/alphaneo.webp', file: 'Alphaneo v1.0.13', caseUrl: 'alphaneo/',
+      src: 'demos/alphaneo/index.html', init: 'demo.ritmo(2.2)', poster: 'assets/shots/alphaneo.webp', file: 'Alphaneo v1.0.13', caseUrl: 'alphaneo/',
       icon: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V3M9 12h.01M15 12h.01M9 16h6"/>',
       name: 'Alphaneo',
       tag: { en: 'desktop · RPA bot', pt: 'desktop · robô RPA' },
@@ -144,6 +159,84 @@
         { do: 'point', sel: '#console', ms: 3600,
           label: { en: 'Full log', pt: 'Log completo' },
           cap: { en: 'And a full log, so nothing happens in the dark. Errors are skipped, not fatal.', pt: 'E um log completo, nada acontece no escuro. Um erro é pulado, não derruba o robô.' } },
+      ],
+    },
+    {
+      id: 'alphatasker', kind: 'desktop', W: 1440, H: 860, zoom: 2,
+      src: 'demos/alphatasker/index.html', init: 'demo.ritmo(3)', poster: 'assets/shots/alphatasker.webp',
+      file: 'Alphatasker', caseUrl: 'alphatasker/',
+      icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>',
+      name: 'Alphatasker',
+      tag: { en: 'desktop · RPA bot', pt: 'desktop · robô RPA' },
+      pitch: {
+        en: 'A bot that opens dozens of work orders in a third-party web system in one run, from a spreadsheet-style grid.',
+        pt: 'Um robô que abre dezenas de ordens de serviço num sistema web de terceiros de uma vez, a partir de uma grade estilo planilha.',
+      },
+      steps: [
+        { do: 'point', sel: '#loteCard', ms: 2400,
+          label: { en: 'The batch', pt: 'O lote' },
+          cap: { en: 'Instead of filling a long web form dozens of times, the whole batch is planned here.', pt: 'Em vez de preencher um formulário longo dezenas de vezes, o lote inteiro é montado aqui.' } },
+        { do: 'point', sel: '#abrirRows .row:first-child .ac-setor', focus: '#abrirRows', ms: 400,
+          label: { en: 'Autocomplete', pt: 'Autocompletar' },
+          cap: { en: 'Typing finds the right place among 500+ sectors instantly.', pt: 'Digitando, ele acha o local certo entre 500+ setores na hora.' } },
+        { do: 'run', run: 'demo.digitarSetor("UTI", 0, 110)', ms: 900 },
+        { do: 'point', sel: '.ac-pop.open', ms: 1800 },
+        { do: 'run', run: 'demo.limpar(); demo.preencher(8)', ms: 600 },
+        { do: 'point', sel: '#abrirRows', ms: 2800,
+          label: { en: 'One row, one order', pt: 'Uma linha, uma OS' },
+          cap: { en: 'Each row is one work order. Start times follow the rules for each order type.', pt: 'Cada linha é uma ordem de serviço. Os horários seguem a regra de cada tipo de OS.' } },
+        { do: 'click', sel: '#dispatchBtn', ms: 1400,
+          label: { en: 'Dispatch', pt: 'Despachar' },
+          cap: { en: 'One click and the robot opens all of them in the web system, one after another.', pt: 'Um clique e o robô abre todas no sistema web, uma atrás da outra.' } },
+        { do: 'point', sel: '#monitorOverlay .prog-card', ms: 3000,
+          label: { en: 'Live monitor', pt: 'Monitor ao vivo' },
+          cap: { en: 'A live monitor shows progress, what was opened and what is left.', pt: 'Um monitor ao vivo mostra o progresso, o que já abriu e o que falta.' } },
+        { do: 'point', sel: '#monitorOverlay .mon-stats', ms: 2400 },
+        { do: 'point', sel: '#monConsole', ms: 3600,
+          label: { en: 'Recovers', pt: 'Se recupera' },
+          cap: { en: 'If the web system refuses something, the robot logs it and recovers on its own.', pt: 'Se o sistema web recusa algo, o robô registra e se recupera sozinho.' } },
+      ],
+    },
+    {
+      id: 'void', kind: 'desktop', W: 1440, H: 900, zoom: 2,
+      src: 'demos/void/index.html', poster: 'assets/shots/void.webp',
+      file: 'Void', caseUrl: 'https://void-app.duckdns.org/', external: true,
+      caseText: { en: 'Open Void', pt: 'Abrir o Void' },
+      icon: '<path d="M4 12a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-1v-6h3M4 13h3v6H6a2 2 0 0 1-2-2v-5"/>',
+      name: 'Void',
+      tag: { en: 'web + desktop · real time', pt: 'web + desktop · tempo real' },
+      pitch: {
+        en: 'My own voice, video and chat platform for gaming groups: servers, calls, game streaming and clips that vanish in 24h.',
+        pt: 'Minha própria plataforma de voz, vídeo e chat para grupos de jogo: servidores, chamadas, transmissão de jogo e clipes que somem em 24h.',
+      },
+      steps: [
+        { do: 'point', sel: '#servers', focus: '#channels', ms: 2600,
+          label: { en: 'Your servers', pt: 'Seus servidores' },
+          cap: { en: 'Servers, text channels and voice rooms, showing who is in each call right now.', pt: 'Servidores, canais de texto e salas de voz mostrando quem está em cada chamada agora.' } },
+        { do: 'point', sel: '#chat', ms: 2400,
+          label: { en: 'Live chat', pt: 'Chat ao vivo' },
+          cap: { en: 'Chat in real time: replies, reactions, GIFs and link previews.', pt: 'Chat em tempo real: respostas, reações, GIFs e prévia de links.' } },
+        { do: 'type', sel: '#composer', text: 'bora uma ranked hoje?', ms: 300 },
+        { do: 'click', sel: '#send', ms: 2600 },
+        { do: 'point', sel: '#members', ms: 2200,
+          label: { en: 'Who is playing', pt: 'Quem está jogando' },
+          cap: { en: 'The member list shows who is online and which game each friend is playing.', pt: 'A lista mostra quem está online e o que cada amigo está jogando.' } },
+        { do: 'click', sel: '#vc-join', ms: 900,
+          label: { en: 'Voice call', pt: 'Chamada de voz' },
+          cap: { en: 'One click to join the call. Whoever is talking lights up.', pt: 'Um clique e você entra na chamada. Quem está falando acende.' } },
+        { do: 'point', sel: '#tiles', ms: 2600 },
+        { do: 'click', sel: '#btn-share', ms: 600,
+          label: { en: 'Stream your game', pt: 'Transmita seu jogo' },
+          cap: { en: 'Share your screen or game live, on my own WebRTC server.', pt: 'Transmita a tela ou o jogo ao vivo, num servidor WebRTC próprio.' } },
+        { do: 'point', sel: '#stream', ms: 4600 },
+        { do: 'click', sel: '#btn-leave', ms: 700 },
+        { do: 'click', sel: '#clips-open', ms: 900,
+          label: { en: 'Clips for 24h', pt: 'Clipes de 24h' },
+          cap: { en: 'Best plays become clips that disappear after 24 hours.', pt: 'As melhores jogadas viram clipes que somem depois de 24 horas.' } },
+        { do: 'point', sel: '#clips', ms: 2200 },
+        { do: 'click', sel: '#clip-1', ms: 600 },
+        { do: 'point', sel: '#clip-modal', ms: 3400 },
+        { do: 'click', sel: '#clip-close', ms: 600 },
       ],
     },
   ];
@@ -236,15 +329,18 @@
       li.append(b); ol.append(li);
     });
     var a = q('.lab-links a');
+    var caseTxt = cur.caseText ? tr(cur.caseText) : tr(T.caseStudy);
     a.href = cur.caseUrl;
-    a.innerHTML = '<span>' + tr(T.caseStudy) + '</span> →';
+    if (cur.external) { a.target = '_blank'; a.rel = 'noopener'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); }
+    a.innerHTML = '<span>' + caseTxt + '</span> ' + (cur.external ? '↗' : '→');
     titleEl.innerHTML = '<b>' + cur.file + '</b> · ' + (lang() === 'pt' ? 'dados fictícios' : 'sample data');
     q('b', cover).textContent = tr(T.watch);
     q('h3', end).textContent = tr(T.endT);
     q('p', end).textContent = tr(T.endP);
     q('[data-e="explore"]', end).textContent = tr(T.explore);
     q('[data-e="again"]', end).textContent = tr(T.again);
-    var ca = q('[data-e="case"]', end); ca.href = cur.caseUrl; ca.textContent = tr(T.caseStudy) + ' →';
+    var ca = q('[data-e="case"]', end); ca.href = cur.caseUrl; ca.textContent = caseTxt + (cur.external ? ' ↗' : ' →');
+    if (cur.external) { ca.target = '_blank'; ca.rel = 'noopener'; } else { ca.removeAttribute('target'); ca.removeAttribute('rel'); }
     btnPause.title = btnPause.ariaLabel = tr(paused ? T.resume : T.pause);
     btnReplay.title = btnReplay.ariaLabel = tr(T.replay);
     var isMax = main.classList.contains('is-max');
@@ -346,6 +442,7 @@
       try { win.eval(st.run); } catch (err) { /* passo opcional */ }
       return fast ? sleep(60, tk) : sleep(st.ms || 300, tk);
     }
+    try { doc.documentElement.style.scrollBehavior = 'auto'; } catch (e) { /* */ }
     var t = doc.querySelector(st.sel);
     if (!t) return true;
     if (fast) {
@@ -436,7 +533,7 @@
     var z = stageSize(); moveCursor(z.w * 0.62, z.h * 0.66);
     setChapter(-1);
     if (!await load(tk)) return;
-    if (cur.id === 'alphaneo') { try { frame.contentWindow.demo.ritmo(2.2); } catch (e) { /* */ } }
+    if (cur.init) { try { frame.contentWindow.eval(cur.init); } catch (e) { /* */ } }
     var startAt = chapters[ci] ? chapters[ci].start : 0;
     for (var i = 0; i < startAt; i++) { if (!await runStep(cur.steps[i], tk, true)) return; }
     setCam(null, true);
